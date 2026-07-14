@@ -1,0 +1,4067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #111111;
+  --navy-mid: #2B2B2B;
+  --navy-light: #4A4A4A;
+  --gold: #111111;
+  --gold-light: #F5F5F5;
+  --gold-pale: #F4F4F4;
+  --white: #FFFFFF;
+  --off-white: #FAFAFA;
+  --bg-soft: #F2F2F2;
+  --border: #D8D8D8;
+  --border-soft: #E8E8E8;
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --text-muted: #888888;
+  --danger: #9B1C1C;
+  --danger-light: #F7EEEE;
+  --success: #222222;
+  --success-light: #F4F4F4;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 14px rgba(0,0,0,0.08);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.12);
+  --radius: 8px;
+  --radius-lg: 12px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg-soft);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* HEADER */
+header {
+  background: var(--navy);
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  box-shadow: var(--shadow-md);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--white);
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.logo span { color: var(--white); }
+
+nav { display: flex; gap: 0.25rem; }
+
+.nav-btn {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.65);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.18s;
+  letter-spacing: 0.02em;
+  position: relative;
+}
+.nav-btn:hover { color: var(--white); background: rgba(255,255,255,0.08); }
+.nav-btn.active { color: var(--white); background: rgba(255,255,255,0.14); }
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 2px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+
+/* MAIN */
+main { flex: 1; padding: 2rem; max-width: 100%; }
+
+/* PAGE */
+.page { display: none; }
+.page.active { display: block; }
+
+/* DATABASE TABS */
+.db-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1.5px solid var(--border);
+  padding-bottom: 0;
+}
+.db-tab {
+  background: transparent;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 0.625rem 1.25rem;
+  cursor: pointer;
+  border-bottom: 2.5px solid transparent;
+  margin-bottom: -1.5px;
+  transition: all 0.18s;
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.db-tab:hover { color: var(--navy); background: var(--gold-pale); }
+.db-tab.active { color: var(--navy); font-weight: 600; border-bottom-color: var(--gold); }
+
+/* SECTION CARD */
+.section-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.card-header {
+  background: var(--navy);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--gold-light);
+}
+.card-count {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.5);
+  font-weight: 400;
+}
+
+.card-body { padding: 1.5rem; }
+
+/* ADD FORM */
+.add-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+.add-form input {
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.875rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  background: var(--off-white);
+  outline: none;
+  transition: border-color 0.18s, background 0.18s;
+}
+.add-form input:focus { border-color: var(--gold); background: var(--white); }
+
+.btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.btn-primary { background: var(--navy); color: var(--white); }
+.btn-primary:hover { background: var(--navy-mid); }
+.btn-gold { background: var(--gold); color: var(--navy); }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-danger { background: var(--danger-light); color: var(--danger); border: 1px solid #f5c6c2; }
+.btn-danger:hover { background: #fde8e6; }
+.btn-sm { padding: 0.3rem 0.65rem; font-size: 0.75rem; }
+.btn-icon { background: transparent; border: 1px solid var(--border); color: var(--text-secondary); padding: 0.3rem 0.5rem; }
+.btn-icon:hover { background: var(--gold-pale); border-color: var(--gold); color: var(--navy); }
+
+/* ITEM LIST */
+.item-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.item-chip {
+  background: var(--off-white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  transition: border-color 0.18s;
+}
+.item-chip:hover { border-color: var(--gold); }
+.item-name {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+}
+.item-name.editing {
+  border: none;
+  background: var(--white);
+  border-bottom: 1px solid var(--gold);
+  outline: none;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  width: 100%;
+}
+.chip-actions { display: flex; gap: 0.25rem; flex-shrink: 0; }
+
+/* SEARCH */
+.search-bar {
+  position: relative;
+  margin-bottom: 1rem;
+}
+.search-bar input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.875rem 0.5rem 2.25rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  background: var(--off-white);
+  outline: none;
+  transition: border-color 0.18s;
+}
+.search-bar input:focus { border-color: var(--gold); background: var(--white); }
+.search-bar svg {
+  position: absolute;
+  left: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* TOAST */
+.toast-container {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.toast {
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  border-left: 3px solid var(--gold);
+  animation: slideIn 0.25s ease;
+  max-width: 280px;
+}
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ====== SCHEDULE ====== */
+.schedule-controls {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  align-items: flex-start;
+}
+.control-group { display: flex; flex-direction: column; gap: 0.375rem; }
+.control-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.time-range-group { display: flex; flex-direction: column; gap: 0.375rem; }
+.time-range-inputs { display: flex; align-items: center; gap: 0.5rem; }
+.time-range-sep { font-size: 0.875rem; color: var(--text-muted); font-weight: 500; }
+.control-group input, .control-group select,
+.time-range-inputs input {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  background: var(--off-white);
+  outline: none;
+  transition: border-color 0.18s;
+  min-width: 120px;
+}
+.control-group input:focus, .control-group select:focus,
+.time-range-inputs input:focus { border-color: var(--gold); background: var(--white); }
+
+/* FILTERS */
+.schedule-filters {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.5rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-end;
+}
+.filter-group { display: flex; flex-direction: column; gap: 0.375rem; flex: 1; min-width: 160px; max-width: 280px; position: relative; }
+.filter-label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.filter-dropdown-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.75rem;
+  background: var(--off-white);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: border-color 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.filter-dropdown-btn:hover, .filter-dropdown-btn.open { border-color: var(--gold); background: var(--white); }
+.filter-dropdown-btn .fdb-text { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.filter-dropdown-btn .fdb-arrow { font-size: 0.65rem; color: var(--text-muted); flex-shrink: 0; transition: transform 0.15s; }
+.filter-dropdown-btn.open .fdb-arrow { transform: rotate(180deg); }
+.filter-dropdown-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  z-index: 200;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 0.2rem 0.25rem;
+}
+.filter-dropdown-panel.open { display: block; }
+.ms-option {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.775rem;
+  color: var(--text-primary);
+  transition: background 0.12s;
+  line-height: 1;
+  margin: 1px 0;
+}
+.ms-option:hover { background: var(--gold-pale); }
+.ms-option input[type="checkbox"] {
+  accent-color: var(--gold);
+  cursor: pointer;
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  display: block;
+}
+.ms-all { border-bottom: 1px solid var(--border); margin-bottom: 0.25rem; padding-bottom: 0.25rem; font-weight: 600; }
+.filter-actions { display: flex; gap: 0.5rem; align-items: flex-end; padding-bottom: 1px; }
+
+.schedule-wrapper {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: auto;
+  max-height: calc(100vh - 340px);
+  user-select: none;
+}
+
+.schedule-table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 0.75rem;
+}
+
+.schedule-table th {
+  background: var(--navy);
+  color: var(--white);
+  padding: 0.6rem 0.75rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  border: 1px solid var(--navy-mid);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.schedule-table th.day-header {
+  background: var(--navy-mid);
+  color: var(--gold-light);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border-left: 3px solid var(--gold) !important;
+}
+.schedule-table th.time-header {
+  background: var(--navy);
+  min-width: 110px;
+  position: sticky;
+  left: 0;
+  z-index: 20;
+}
+.schedule-table td {
+  border: 1px solid var(--border);
+  padding: 0.3rem 0.5rem;
+  text-align: center;
+  vertical-align: middle;
+  min-width: 110px;
+  user-select: none;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.schedule-table td.day-first {
+  border-left: 3px solid var(--gold) !important;
+}.schedule-table td.time-cell {
+  background: var(--navy) !important;
+  color: var(--white);
+  font-weight: 500;
+  font-size: 0.7rem;
+  padding: 0.3rem 0.75rem;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  z-index: 5;
+  min-width: 130px;
+  text-align: center;
+  cursor: default;
+}
+.time-range-display { display: flex; align-items: center; justify-content: center; gap: 4px; white-space: nowrap; }
+.time-from { font-weight: 600; }
+.time-sep { color: rgba(255,255,255,0.4); font-size: 0.65rem; }
+.time-to { color: rgba(255,255,255,0.65); }
+
+.schedule-table tr:nth-child(even) td:not(.time-cell) { background: #F7F9F7; }
+.schedule-table tr:nth-child(odd) td:not(.time-cell) { background: var(--white); }
+
+.schedule-table td:hover:not(.time-cell):not(.merged-cell):not(.lesson-cell) { background: var(--gold-pale) !important; }
+
+/* Merged cell */
+.merged-cell {
+  background: var(--navy) !important;
+  color: var(--white);
+  font-weight: 600;
+  font-size: 0.7rem;
+  vertical-align: middle;
+  cursor: pointer;
+  position: relative;
+  padding: 0.4rem 0.5rem;
+}
+.merged-cell:hover { background: var(--navy-mid) !important; }
+.merged-cell .merged-label {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+  margin-bottom: 2px;
+}
+.merged-cell .merged-teacher {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.7);
+}
+.merged-cell .unmerge-btn {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  background: rgba(255,255,255,0.15);
+  border: none;
+  border-radius: 3px;
+  color: rgba(255,255,255,0.7);
+  font-size: 0.6rem;
+  padding: 1px 4px;
+  cursor: pointer;
+  line-height: 1.4;
+  display: none;
+}
+.merged-cell:hover .unmerge-btn { display: block; }
+.merged-cell .unmerge-btn:hover { background: rgba(255,255,255,0.3); color: var(--white); }
+
+.schedule-table td select {
+  border: none;
+  background: transparent;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.7rem;
+  color: var(--text-primary);
+  width: 100%;
+  cursor: pointer;
+  padding: 2px 4px;
+  outline: none;
+}
+
+/* LESSON BUBBLES */
+.lesson-cell {
+  padding: 2px !important;
+  vertical-align: top !important;
+  position: relative;
+}
+.lesson-cell:hover { background: inherit !important; }
+.lesson-bubble {
+  background: #222222;
+  border-radius: 5px;
+  padding: 0.3rem 0.45rem;
+  color: white;
+  font-size: 0.65rem;
+  position: absolute;
+  inset: 2px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.lesson-bubble:hover { opacity: 0.85; }
+.lesson-bubble:hover .bubble-remove { display: flex; }
+.bubble-subject { font-weight: 700; font-size: 0.68rem; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble-teacher { font-size: 0.6rem; color: rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble-periods { font-size: 0.58rem; color: rgba(255,255,255,0.5); margin-top: 1px; }
+.bubble-remove {
+  display: none;
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  background: rgba(255,255,255,0.2);
+  border: none;
+  border-radius: 3px;
+  color: white;
+  font-size: 0.6rem;
+  padding: 1px 4px;
+  cursor: pointer;
+  line-height: 1.4;
+  align-items: center;
+}
+.bubble-remove:hover { background: rgba(200,80,80,0.7); }
+.bubble-move {
+  display: none;
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  background: rgba(255,255,255,0.18);
+  border: none;
+  border-radius: 3px;
+  color: white;
+  font-size: 0.65rem;
+  padding: 1px 4px;
+  cursor: grab;
+  line-height: 1.4;
+  align-items: center;
+}
+.bubble-move:hover { background: rgba(201,168,76,0.5); }
+.lesson-bubble:hover .bubble-move { display: flex; }
+.lesson-moving { opacity: 0.45; border: 1.5px dashed rgba(255,255,255,0.5); }
+
+/* Cross-class bubble */
+.lesson-cross { background: #333333 !important; }
+.bubble-cross-tag { font-size: 0.55rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: rgba(255,255,255,0.6); margin-bottom: 2px; }
+
+/* Split bubble */
+.lesson-split { background: #444444 !important; }
+.bubble-split-row { display: flex; align-items: flex-start; gap: 4px; }
+.bubble-split-label { font-size: 0.58rem; font-weight: 800; background: rgba(255,255,255,0.2); border-radius: 3px; padding: 1px 4px; flex-shrink: 0; margin-top: 1px; }
+.bubble-split-divider { height: 1px; background: rgba(255,255,255,0.2); margin: 3px 0; }
+
+/* CURSOR GHOST BUBBLE */
+#lesson-ghost {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  background: rgba(34,34,34,0.94);
+  border: 2px solid var(--gold);
+  border-radius: 5px;
+  color: white;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+  box-shadow: 0 4px 20px rgba(44,62,107,0.35);
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.3rem 0.45rem;
+  overflow: hidden;
+  transition: left 0.04s, top 0.04s, width 0s, height 0s;
+  backdrop-filter: blur(2px);
+}
+#lesson-ghost.visible { display: flex; }
+#lesson-ghost.snapped { border-color: var(--gold); }
+#lesson-ghost.conflict {
+  background: linear-gradient(135deg, rgba(160,50,50,0.9), rgba(120,30,30,0.9));
+  border-color: #e07070;
+}
+
+/* Conflict overlay inside cells */
+.cell-conflict {
+  background: rgba(180,50,50,0.07) !important;
+  outline: 2px dashed #e07070;
+  outline-offset: -2px;
+  cursor: not-allowed !important;
+}
+.cell-conflict-icon {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Placement mode: valid cell hover */
+.lesson-cell.placeable { cursor: crosshair; }
+.lesson-cell.placeable:hover { background: rgba(196,148,74,0.08) !important; }
+
+/* LESSON MODAL TABS & TEACHER PICKER */
+.lesson-type-tab {
+  flex: 1; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; font-weight: 500;
+  padding: 0.375rem 0.5rem; border: none; border-radius: calc(var(--radius) - 2px);
+  background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.15s;
+}
+.lesson-type-tab.active { background: var(--white); color: var(--navy); font-weight: 600; box-shadow: var(--shadow-sm); }
+.lesson-type-tab:hover:not(.active) { color: var(--navy); }
+.teacher-picker {
+  display: flex; flex-wrap: wrap; gap: 0.3rem;
+  padding: 0.35rem; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--off-white); min-height: 36px; cursor: text; align-items: center;
+}
+.teacher-chip {
+  display: flex; align-items: center; gap: 0.25rem;
+  background: var(--navy); color: white; font-size: 0.72rem; font-weight: 500;
+  padding: 0.18rem 0.45rem; border-radius: 20px; white-space: nowrap;
+}
+.teacher-chip-remove { background: none; border: none; color: rgba(255,255,255,0.65); cursor: pointer; font-size: 0.7rem; padding: 0; line-height: 1; }
+.teacher-chip-remove:hover { color: white; }
+.teacher-picker-wrap { position: relative; flex: 1; min-width: 80px; }
+.teacher-picker-input { border: none; background: transparent; outline: none; font-family: 'DM Sans', sans-serif; font-size: 0.8rem; color: var(--text-primary); width: 100%; }
+.teacher-picker-dropdown {
+  position: absolute; background: var(--white); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow-md); z-index: 600;
+  max-height: 150px; overflow-y: auto; width: 200px; top: calc(100% + 2px); left: 0;
+}
+.teacher-picker-option { padding: 0.3rem 0.65rem; font-size: 0.8rem; cursor: pointer; color: var(--text-primary); }
+.teacher-picker-option:hover { background: var(--gold-pale); }
+
+/* EVENT PANEL UI */
+.ev-select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  background: var(--off-white);
+  outline: none;
+  min-width: 140px;
+  color: var(--text-primary);
+}
+.ev-select:focus { border-color: var(--gold); background: var(--white); }
+
+.ev-dropdown-panel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  z-index: 300;
+  padding: 0.2rem 0.25rem;
+  min-width: 160px;
+}
+.ev-dropdown-panel.open { display: block; }
+
+.day-toggle-btn {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.375rem 0.75rem;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--off-white);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+  min-width: 48px;
+}
+.day-toggle-btn:hover { border-color: var(--gold); color: var(--navy); }
+.day-toggle-btn.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+.day-toggle-btn[data-day="ALL"].active { background: var(--gold); color: var(--navy); border-color: var(--gold); }
+
+.cls-group-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.35rem;
+}
+.cls-chip-row { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.cls-chip {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.3rem 0.65rem;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  background: var(--off-white);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.cls-chip:hover { border-color: var(--gold); color: var(--navy); }
+.cls-chip.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+/* ====== MODAL ====== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10,31,68,0.55);
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.modal-box {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  max-width: 420px;
+  width: 100%;
+  padding: 1.75rem;
+}
+.modal-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.125rem;
+  color: var(--navy);
+  margin-bottom: 1rem;
+}
+.modal-actions { display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.25rem; }
+
+/* Page title */
+.page-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.5rem;
+  color: var(--navy);
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.page-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--gold), transparent);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2rem;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+}
+
+.db-section { display: none; }
+.db-section.active { display: block; }
+
+/* TEACHER CARDS */
+.teacher-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  margin-bottom: 0.5rem;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+.teacher-card:hover { box-shadow: var(--shadow-sm); }
+.teacher-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  cursor: pointer;
+}
+.teacher-card-name {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--text-primary);
+  flex: 1;
+}
+.teacher-period-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  background: var(--bg-soft);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.15rem 0.55rem;
+  white-space: nowrap;
+}
+.teacher-period-badge.has-periods {
+  background: var(--navy);
+  color: var(--gold-light);
+  border-color: var(--navy);
+}
+.teacher-role-chip {
+  font-size: 0.68rem;
+  font-weight: 500;
+  background: var(--gold-pale);
+  color: var(--navy);
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  padding: 0.1rem 0.5rem;
+  white-space: nowrap;
+}
+.teacher-expand-panel {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 0.75rem 0.875rem;
+  background: var(--off-white);
+}
+.teacher-expand-panel.open { display: block; }
+.teacher-detail-row {
+  font-size: 0.775rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.375rem;
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.teacher-detail-label { font-weight: 600; color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; min-width: 70px; }
+.role-toggle-chip {
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.13s;
+  font-family: 'DM Sans', sans-serif;
+}
+.role-toggle-chip:hover { border-color: var(--gold); color: var(--navy); }
+.role-toggle-chip.active { background: var(--navy); color: var(--white); border-color: var(--navy); }
+
+/* ROLE CARDS */
+.role-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  margin-bottom: 0.625rem;
+  overflow: hidden;
+}
+.role-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.625rem 0.875rem;
+  cursor: pointer;
+  user-select: none;
+}
+.role-card-name { font-weight: 600; font-size: 0.875rem; color: var(--text-primary); flex: 1; }
+.role-assigned-count { font-size: 0.7rem; color: var(--text-muted); background: var(--bg-soft); border: 1px solid var(--border); border-radius: 20px; padding: 0.12rem 0.5rem; }
+.role-expand-panel { display: none; border-top: 1px solid var(--border); padding: 0.875rem; background: var(--off-white); }
+.role-expand-panel.open { display: block; }
+.role-assignment-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  padding: 0.5rem 0.625rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  margin-bottom: 0.4rem;
+  flex-wrap: wrap;
+}
+.role-field-label { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; margin-bottom: 2px; }
+.role-field-input {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 0.25rem 0.5rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.775rem;
+  color: var(--text-primary);
+  background: var(--off-white);
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 80px;
+}
+.role-field-input:focus { border-color: var(--gold); background: var(--white); }
+.role-add-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  margin-top: 0.625rem;
+  flex-wrap: wrap;
+}
+.role-add-row select, .role-add-row input {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.65rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+  background: var(--off-white);
+  outline: none;
+}
+.role-add-row select:focus, .role-add-row input:focus { border-color: var(--gold); background: var(--white); }
+
+/* ===== CALENDAR ===== */
+.cal-grid-wrap { background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow-sm);overflow:hidden; }
+.cal-grid { display:grid;grid-template-columns:repeat(7,1fr); }
+.cal-day-header { background:var(--navy);color:rgba(255,255,255,0.75);font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;text-align:center;padding:0.6rem 0; }
+.cal-day-header.sun-hdr { color:var(--gold-light); }
+.cal-cell { min-height:110px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:0.4rem 0.5rem;cursor:pointer;transition:background 0.12s;position:relative; }
+.cal-cell:hover { background:var(--gold-pale); }
+.cal-cell.other-month { background:var(--bg-soft); }
+.cal-cell.other-month .cal-date-num { color:var(--text-muted); }
+.cal-cell.today .cal-date-num { background:var(--navy);color:white;border-radius:50%;font-weight:700; }
+.cal-cell.sunday .cal-date-num { color:var(--danger); }
+.cal-date-num { font-size:0.8rem;font-weight:600;color:var(--text-primary);width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin-bottom:3px; }
+.cal-entry { font-size:0.67rem;font-weight:500;border-radius:3px;padding:2px 5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+.cal-entry.test { background:#e8eaf6;color:#3D5188;border-left:2px solid #3D5188; }
+.cal-entry.event { background:#e8f5e9;color:#2E7D50;border-left:2px solid #2E7D50; }
+.cal-more { font-size:0.62rem;color:var(--text-muted); }
+.cal-type-btn { font-family:'DM Sans',sans-serif;font-size:0.78rem;font-weight:500;padding:0.35rem 0.875rem;border-radius:var(--radius);border:1.5px solid var(--border);background:var(--off-white);color:var(--text-secondary);cursor:pointer;transition:all 0.13s; }
+.cal-type-btn.active { background:var(--navy);color:white;border-color:var(--navy); }
+.cal-modal-entry { display:flex;align-items:flex-start;gap:0.625rem;padding:0.5rem 0.625rem;border-radius:var(--radius);border:1px solid var(--border);background:var(--off-white); }
+.cal-modal-entry-dot { width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px; }
+.cal-modal-entry-body { flex:1;min-width:0; }
+.cal-modal-entry-title { font-size:0.8rem;font-weight:600;color:var(--navy); }
+.cal-modal-entry-meta { font-size:0.72rem;color:var(--text-muted);margin-top:2px; }
+
+/* SETTINGS PAGE */
+.settings-grid { display: grid; grid-template-columns: 220px 1fr; gap: 1.5rem; align-items: start; }
+.settings-sidebar {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.settings-sidebar-title {
+  padding: 0.875rem 1.25rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border);
+  background: var(--off-white);
+}
+.settings-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.75rem 1.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+  font-family: 'DM Sans', sans-serif;
+}
+.settings-nav-item:hover { background: var(--gold-pale); color: var(--navy); }
+.settings-nav-item.active { background: var(--gold-pale); color: var(--navy); border-left-color: var(--gold); font-weight: 600; }
+.settings-nav-item svg { flex-shrink: 0; opacity: 0.7; }
+.settings-nav-item.active svg { opacity: 1; }
+
+.settings-panel { display: none; }
+.settings-panel.active { display: block; }
+.settings-content {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.settings-content-header {
+  background: var(--navy);
+  padding: 1rem 1.5rem;
+}
+.settings-content-title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--gold-light);
+}
+.settings-content-body { padding: 1.5rem; }
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-right: 2.5rem;
+}
+.logo-img {
+  height: 48px;
+  width: 48px;
+  object-fit: contain;
+  border-radius: 6px;
+  display: none;
+}
+.logo-img.has-logo { display: block; }
+
+.brand-modal input[type="text"] {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.875rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  background: var(--off-white);
+  outline: none;
+  transition: border-color 0.18s;
+  margin-bottom: 1rem;
+}
+.brand-modal input[type="text"]:focus { border-color: var(--gold); background: var(--white); }
+
+.logo-upload-area {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  margin-bottom: 0.75rem;
+}
+.logo-upload-area:hover { border-color: var(--gold); background: var(--gold-pale); }
+.logo-upload-area input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+.logo-preview {
+  display: none;
+  margin: 0.75rem auto 0;
+  max-height: 60px;
+  max-width: 160px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  padding: 4px;
+  background: var(--white);
+}
+.logo-preview.visible { display: block; }
+.upload-hint { font-size: 0.8rem; color: var(--text-muted); }
+.upload-hint strong { color: var(--gold); font-weight: 600; }
+.remove-logo-btn {
+  background: none;
+  border: none;
+  font-size: 0.75rem;
+  color: var(--danger);
+  cursor: pointer;
+  margin-top: 0.375rem;
+  display: none;
+}
+.remove-logo-btn.visible { display: inline-block; }
+.field-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <img class="logo-img" id="header-logo" src="" alt="Logo">
+    <div class="logo" id="header-appname">EduManager</div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="showPage('database', this)">Database</button>
+    <button class="nav-btn" onclick="showPage('schedule', this)">Schedule</button>
+    <button class="nav-btn" onclick="showPage('calendar', this)">Calendar</button>
+    <button class="nav-btn" onclick="showPage('settings', this)">Settings</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- DATABASE PAGE -->
+<div class="page active" id="page-database">
+  <div class="page-title">Database</div>
+  <div class="db-tabs">
+    <button class="db-tab active" onclick="showDbSection('teachers')">Teachers</button>
+    <button class="db-tab" onclick="showDbSection('subjects')">Subjects</button>
+    <button class="db-tab" onclick="showDbSection('roles')">Roles</button>
+    <button class="db-tab" onclick="showDbSection('classes')">Classes</button>
+    <button class="db-tab" onclick="showDbSection('houses')">Houses</button>
+  </div>
+
+  <!-- TEACHERS -->
+  <div class="db-section active" id="section-teachers">
+    <div class="section-card">
+      <div class="card-header">
+        <span class="card-title">Teachers</span>
+        <span class="card-count" id="count-teachers"></span>
+      </div>
+      <div class="card-body">
+        <div class="add-form">
+          <input type="text" id="input-teachers" placeholder="Add new teacher name..." onkeydown="if(event.key==='Enter')addItem('teachers')">
+          <button class="btn btn-gold" onclick="addItem('teachers')">+ Add</button>
+        </div>
+        <div class="search-bar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search teachers..." oninput="renderTeachers(this.value)">
+        </div>
+        <div id="list-teachers"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div class="db-section" id="section-subjects">
+    <div class="section-card">
+      <div class="card-header">
+        <span class="card-title">Subjects</span>
+        <span class="card-count" id="count-subjects"></span>
+      </div>
+      <div class="card-body">
+        <div class="add-form">
+          <input type="text" id="input-subjects" placeholder="Add new subject..." onkeydown="if(event.key==='Enter')addItem('subjects')">
+          <button class="btn btn-gold" onclick="addItem('subjects')">+ Add</button>
+        </div>
+        <div class="search-bar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search subjects..." oninput="renderList('subjects', this.value)">
+        </div>
+        <div class="item-grid" id="list-subjects"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROLES -->
+  <div class="db-section" id="section-roles">
+    <div class="section-card">
+      <div class="card-header">
+        <span class="card-title">Roles</span>
+        <span class="card-count" id="count-roles"></span>
+      </div>
+      <div class="card-body">
+        <div class="add-form">
+          <input type="text" id="input-roles" placeholder="Add new role..." onkeydown="if(event.key==='Enter')addItem('roles')">
+          <button class="btn btn-gold" onclick="addItem('roles')">+ Add</button>
+        </div>
+        <div id="list-roles"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLASSES -->
+  <div class="db-section" id="section-classes">
+    <div class="section-card">
+      <div class="card-header">
+        <span class="card-title">Classes</span>
+        <span class="card-count" id="count-classes"></span>
+      </div>
+      <div class="card-body">
+        <div class="add-form">
+          <input type="text" id="input-classes" placeholder="Add new class..." onkeydown="if(event.key==='Enter')addItem('classes')">
+          <button class="btn btn-gold" onclick="addItem('classes')">+ Add</button>
+        </div>
+        <div class="search-bar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search classes..." oninput="renderList('classes', this.value)">
+        </div>
+        <div class="item-grid" id="list-classes"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOUSES -->
+  <div class="db-section" id="section-houses">
+    <div class="section-card">
+      <div class="card-header">
+        <span class="card-title">Houses</span>
+        <span class="card-count" id="count-houses"></span>
+      </div>
+      <div class="card-body">
+        <div class="add-form">
+          <input type="text" id="input-houses" placeholder="Add new house..." onkeydown="if(event.key==='Enter')addItem('houses')">
+          <button class="btn btn-gold" onclick="addItem('houses')">+ Add</button>
+        </div>
+        <div id="list-houses"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEDULE PAGE -->
+<div class="page" id="page-schedule">
+  <div class="page-title">Schedule</div>
+
+  <!-- Controls card -->
+  <div class="schedule-controls" style="flex-direction:column;gap:0.75rem;">
+
+    <!-- Collapsible Time Range, Interval & Periods -->
+    <div style="width:100%;">
+      <button onclick="toggleSection('timerange')" style="display:flex;align-items:center;gap:0.5rem;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;padding:0;">
+        <span id="timerange-arrow" style="font-size:0.6rem;transition:transform 0.15s;display:inline-block;">▶</span>
+        Time Range, Interval &amp; Periods
+      </button>
+      <div id="timerange-body" style="display:none;margin-top:0.75rem;">
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-end;">
+          <div class="time-range-group">
+            <label class="control-label">Time Range</label>
+            <div class="time-range-inputs">
+              <input type="time" id="sched-start" value="07:00" oninput="buildSchedule()">
+              <span class="time-range-sep">–</span>
+              <input type="time" id="sched-end" value="16:00" oninput="buildSchedule()">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label">Interval (min)</label>
+            <input type="number" id="sched-interval" value="15" min="5" max="120" step="5" oninput="buildSchedule()" style="min-width:80px">
+          </div>
+          <div class="control-group">
+            <label class="control-label">1 Period =</label>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <input type="number" id="sched-period" value="30" min="5" max="300" step="5" style="min-width:70px;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;background:var(--off-white);outline:none;">
+              <span style="font-size:0.8rem;color:var(--text-muted);">min</span>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="clearSchedule()" style="margin-bottom:1px;">Clear All</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Divider -->
+    <div style="border-top:1px solid var(--border);width:100%;"></div>
+
+    <!-- Collapsible + Time Stamps -->
+    <div style="width:100%;">
+      <button onclick="toggleSection('timestamps')" style="display:flex;align-items:center;gap:0.5rem;background:none;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.75rem;font-weight:600;color:var(--text-secondary);text-transform:uppercase;letter-spacing:0.05em;padding:0;">
+        <span id="timestamps-arrow" style="font-size:0.6rem;transition:transform 0.15s;display:inline-block;">▶</span>
+        + Time Stamps
+      </button>
+      <div id="timestamps-body" style="display:none;margin-top:0.875rem;width:100%;">
+        <div style="display:flex;flex-wrap:wrap;gap:0.75rem;align-items:flex-end;">
+
+          <!-- Event -->
+          <div class="control-group">
+            <label class="control-label">Event</label>
+            <div style="display:flex;gap:0.4rem;align-items:flex-end;">
+              <select id="ev-type" class="ev-select" onchange="onEvTypeChange(this)">
+                <option>Flag Ceremony</option>
+                <option>Morning Assembly</option>
+                <option>Form Teacher Time</option>
+                <option>Recess</option>
+                <option>Lunch</option>
+                <option>Dismissal</option>
+                <option value="__custom__">Custom…</option>
+              </select>
+              <input type="text" id="ev-type-custom" placeholder="Event name" style="display:none;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;color:var(--text-primary);background:var(--off-white);outline:none;min-width:120px;">
+            </div>
+          </div>
+
+          <!-- Days — same filter-group style -->
+          <div class="filter-group" id="ev-days-wrap" style="min-width:140px;max-width:180px;">
+            <label class="filter-label">Days</label>
+            <button class="filter-dropdown-btn" id="ev-days-btn" onclick="toggleEvDrop(event,'days')">
+              <span class="fdb-text" id="ev-days-text">Select days…</span>
+              <span class="fdb-arrow">▼</span>
+            </button>
+            <div class="filter-dropdown-panel" id="ev-days-panel">
+              <label class="ms-option ms-all"><input type="checkbox" id="ev-days-all" onchange="evToggleAll('days',this)"> <strong>All days (Mon–Fri)</strong></label>
+              <label class="ms-option"><input type="checkbox" value="Monday"    data-evgroup="days" onchange="evSyncAll('days');evUpdateLabel('days')"> Monday</label>
+              <label class="ms-option"><input type="checkbox" value="Tuesday"   data-evgroup="days" onchange="evSyncAll('days');evUpdateLabel('days')"> Tuesday</label>
+              <label class="ms-option"><input type="checkbox" value="Wednesday" data-evgroup="days" onchange="evSyncAll('days');evUpdateLabel('days')"> Wednesday</label>
+              <label class="ms-option"><input type="checkbox" value="Thursday"  data-evgroup="days" onchange="evSyncAll('days');evUpdateLabel('days')"> Thursday</label>
+              <label class="ms-option"><input type="checkbox" value="Friday"    data-evgroup="days" onchange="evSyncAll('days');evUpdateLabel('days')"> Friday</label>
+            </div>
+          </div>
+
+          <!-- Classes — same filter-group style -->
+          <div class="filter-group" id="ev-cls-wrap" style="min-width:160px;max-width:220px;">
+            <label class="filter-label">Classes</label>
+            <button class="filter-dropdown-btn" id="ev-cls-btn" onclick="toggleEvDrop(event,'cls')">
+              <span class="fdb-text" id="ev-cls-text">Select classes…</span>
+              <span class="fdb-arrow">▼</span>
+            </button>
+            <div class="filter-dropdown-panel" id="ev-cls-panel" style="max-height:220px;overflow-y:auto;width:230px;right:auto;"></div>
+          </div>
+
+          <!-- Time -->
+          <div class="time-range-group">
+            <label class="control-label">Time</label>
+            <div class="time-range-inputs">
+              <input type="time" id="ev-start" value="07:00">
+              <span class="time-range-sep">–</span>
+              <input type="time" id="ev-end" value="07:30">
+            </div>
+          </div>
+
+          <!-- Teacher + Role assignments (multiple) -->
+          <div class="control-group" style="flex:1;min-width:280px;">
+            <label class="control-label">Teachers &amp; Roles</label>
+            <div id="ev-teacher-rows" style="display:flex;flex-direction:column;gap:0.35rem;margin-bottom:0.35rem;"></div>
+            <button onclick="addEvTeacherRow()" style="background:none;border:1.5px dashed var(--border);border-radius:var(--radius);padding:0.25rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.75rem;color:var(--text-muted);cursor:pointer;width:100%;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--navy)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-muted)'">+ Add teacher</button>
+          </div>
+
+          <button class="btn btn-gold" onclick="addSpecialEvent()" style="margin-bottom:1px;">+ Add</button>
+        </div>
+
+        <div id="events-list" style="margin-top:0.75rem;display:flex;flex-direction:column;gap:0.4rem;">
+          <div class="empty-state" style="padding:0.4rem 0;font-size:0.8rem;">No timestamps added yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="schedule-filters">
+    <div class="filter-group" id="fg-days">
+      <label class="filter-label">Days</label>
+      <button class="filter-dropdown-btn" id="fdb-days" onclick="toggleFilterDropdown('days')">
+        <span class="fdb-text" id="fdb-days-text">All days</span>
+        <span class="fdb-arrow">▼</span>
+      </button>
+      <div class="filter-dropdown-panel" id="fdp-days"></div>
+    </div>
+    <div class="filter-group" id="fg-classes">
+      <label class="filter-label">Classes</label>
+      <button class="filter-dropdown-btn" id="fdb-classes" onclick="toggleFilterDropdown('classes')">
+        <span class="fdb-text" id="fdb-classes-text">All classes</span>
+        <span class="fdb-arrow">▼</span>
+      </button>
+      <div class="filter-dropdown-panel" id="fdp-classes"></div>
+    </div>
+    <div class="filter-group" id="fg-teachers">
+      <label class="filter-label">Teachers</label>
+      <button class="filter-dropdown-btn" id="fdb-teachers" onclick="toggleFilterDropdown('teachers')">
+        <span class="fdb-text" id="fdb-teachers-text">All teachers</span>
+        <span class="fdb-arrow">▼</span>
+      </button>
+      <div class="filter-dropdown-panel" id="fdp-teachers"></div>
+    </div>
+    <div class="filter-actions">
+      <button class="btn btn-gold btn-sm" onclick="applyFilters()">Apply</button>
+      <button class="btn btn-icon btn-sm" onclick="clearFilters()">Reset</button>
+      <button class="btn btn-primary btn-sm" onclick="printSchedule()" style="display:flex;align-items:center;gap:0.35rem;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="schedule-wrapper">
+    <table class="schedule-table" id="schedule-table"></table>
+  </div>
+</div>
+
+<!-- LESSON MODAL -->
+<div class="modal-overlay" id="lesson-modal" style="display:none" onclick="if(event.target===this){cancelLessonPlacement();}">
+  <div class="modal-box" style="max-width:480px;max-height:90vh;overflow-y:auto;" onclick="event.stopPropagation()">
+    <div class="modal-title" id="lesson-modal-title">Add Lesson</div>
+    <p id="lesson-modal-help" style="font-size:0.8rem;color:var(--text-secondary);margin-bottom:1.25rem;">Fill in details, then click a cell to place.</p>
+
+    <!-- Lesson type tabs -->
+    <div style="display:flex;gap:0.375rem;margin-bottom:1.25rem;background:var(--off-white);border-radius:var(--radius);padding:3px;">
+      <button class="lesson-type-tab active" id="ltab-normal" onclick="setLessonType('normal')">Normal</button>
+      <button class="lesson-type-tab" id="ltab-cross" onclick="setLessonType('cross')">Cross-Class</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0.875rem;">
+      <!-- Class (shown for normal only) -->
+      <div class="control-group" style="width:100%;" id="lesson-class-group">
+        <label class="control-label">Class</label>
+        <select id="lesson-class" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;background:var(--off-white);outline:none;"></select>
+      </div>
+
+      <!-- NORMAL: one or more subject/teacher groups -->
+      <div id="ltype-normal">
+        <div id="normal-subject-list" style="display:flex;flex-direction:column;gap:0.625rem;"></div>
+        <button onclick="addNormalSubjectRow()" style="margin-top:0.5rem;background:none;border:1.5px dashed var(--border);border-radius:var(--radius);padding:0.35rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.78rem;color:var(--text-secondary);cursor:pointer;width:100%;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--navy)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'">+ Add another subject / group</button>
+      </div>
+
+      <!-- CROSS-CLASS: multiple classes, each with own subject+teacher -->
+      <div id="ltype-cross" style="display:none;">
+        <p style="font-size:0.78rem;color:var(--text-secondary);margin-bottom:0.75rem;">Classes run simultaneously — each with their own subject and teacher. The bubble spans all selected classes.</p>
+        <div id="cross-class-list" style="display:flex;flex-direction:column;gap:0.625rem;"></div>
+        <button onclick="addCrossClassRow()" style="margin-top:0.625rem;background:none;border:1.5px dashed var(--border);border-radius:var(--radius);padding:0.4rem 1rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;color:var(--text-secondary);cursor:pointer;width:100%;transition:all 0.15s;" onmouseover="this.style.borderColor='var(--gold)';this.style.color='var(--navy)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text-secondary)'">+ Add another class</button>
+      </div>
+
+      <!-- Periods (always shown) -->
+      <div class="control-group">
+        <label class="control-label">Periods</label>
+        <div style="display:flex;align-items:center;gap:0.5rem;">
+          <input type="number" id="lesson-periods" value="1" min="1" max="20" style="width:80px;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;background:var(--off-white);outline:none;" oninput="updateLessonDuration()">
+          <span style="font-size:0.8rem;color:var(--text-muted);" id="lesson-duration-label">= 30 min</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-icon" onclick="cancelLessonPlacement()">Cancel</button>
+      <button class="btn btn-gold" id="lesson-action-btn" onclick="readyToPlace()">Place →</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="page-settings">
+  <div class="page-title">Settings</div>
+  <div class="settings-grid">
+    <!-- Sidebar -->
+    <div class="settings-sidebar">
+      <div class="settings-sidebar-title">Options</div>
+      <button class="settings-nav-item active" onclick="showSettingsPanel('branding', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 9h1m5 0h1M9 15h6"/></svg>
+        Branding
+      </button>
+      <button class="settings-nav-item" onclick="showSettingsPanel('data', this)">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Data
+      </button>
+    </div>
+    <!-- Panels -->
+    <div>
+      <!-- Branding Panel -->
+      <div class="settings-panel active" id="settings-panel-branding">
+        <div class="settings-content">
+          <div class="settings-content-header">
+            <div class="settings-content-title">Branding</div>
+          </div>
+          <div class="settings-content-body">
+            <label class="field-label">App Name</label>
+            <input type="text" id="brand-name-input" placeholder="e.g. EduManager" maxlength="40" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.875rem;font-family:'DM Sans',sans-serif;font-size:0.9rem;color:var(--text-primary);background:var(--off-white);outline:none;margin-bottom:1.25rem;transition:border-color 0.18s;" onfocus="this.style.borderColor='var(--gold)';this.style.background='var(--white)'" onblur="this.style.borderColor='var(--border)';this.style.background='var(--off-white)'">
+
+            <label class="field-label">Logo Image</label>
+            <div class="logo-upload-area" id="upload-area">
+              <input type="file" accept="image/*" onchange="handleLogoUpload(event)">
+              <p class="upload-hint"><strong>Click to upload</strong> or drag & drop</p>
+              <p class="upload-hint" style="margin-top:4px">PNG, JPG, SVG — recommended square</p>
+              <img class="logo-preview" id="logo-preview-img" src="" alt="Preview">
+            </div>
+            <button class="remove-logo-btn" id="remove-logo-btn" onclick="removeLogo()">✕ Remove logo</button>
+
+            <div style="margin-top:1.5rem;display:flex;gap:0.75rem;">
+              <button class="btn btn-gold" onclick="applyBranding()">Save changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Data Panel -->
+      <div class="settings-panel" id="settings-panel-data">
+        <div class="settings-content">
+          <div class="settings-content-header">
+            <div class="settings-content-title">Data &amp; Backup</div>
+          </div>
+          <div class="settings-content-body">
+            <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:1.25rem;">Your data is automatically saved to this browser. Use Export/Import to back up your data or transfer it when opening a new version of the app.</p>
+
+            <label class="field-label">Export</label>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">Download all your data as a JSON file. Do this before updating the app.</p>
+            <button class="btn btn-gold" onclick="exportData()" style="margin-bottom:1.5rem;">⬇ Export data to file</button>
+
+            <label class="field-label">Import</label>
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.75rem;">Load data from a previously exported file. This will replace all current data.</p>
+            <button class="btn btn-primary" onclick="importData()">⬆ Import data from file</button>
+
+            <div style="margin-top:1.5rem;padding:0.75rem;background:var(--gold-pale);border:1px solid var(--gold);border-radius:var(--radius);font-size:0.78rem;color:var(--navy);">
+              <strong>💡 Tip:</strong> Every time you receive an updated version of this app, open Settings → Data → <em>Export</em> first, then open the new file and <em>Import</em> your saved data.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- CALENDAR PAGE -->
+<div class="page" id="page-calendar">
+  <div class="page-title">Calendar</div>
+
+  <!-- Month nav -->
+  <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.25rem;flex-wrap:wrap;">
+    <button class="btn btn-icon" onclick="calChangeMonth(-1)" style="font-size:1rem;padding:0.3rem 0.7rem;">‹</button>
+    <span id="cal-month-label" style="font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;color:var(--navy);min-width:160px;text-align:center;"></span>
+    <button class="btn btn-icon" onclick="calChangeMonth(1)" style="font-size:1rem;padding:0.3rem 0.7rem;">›</button>
+    <button class="btn btn-icon btn-sm" onclick="calGoToday()" style="margin-left:0.5rem;">Today</button>
+  </div>
+
+  <!-- Calendar grid -->
+  <div class="cal-grid-wrap">
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+</div>
+
+<!-- CALENDAR EVENT MODAL -->
+<div class="modal-overlay" id="cal-modal" style="display:none" onclick="if(event.target===this)closeCal()">
+  <div class="modal-box" style="max-width:440px;max-height:90vh;overflow-y:auto;" onclick="event.stopPropagation()">
+    <div class="modal-title" id="cal-modal-date"></div>
+
+    <!-- Existing events for this day -->
+    <div id="cal-existing-list" style="margin-bottom:1rem;display:flex;flex-direction:column;gap:0.4rem;"></div>
+
+    <!-- Add new event -->
+    <div style="border-top:1px solid var(--border);padding-top:1rem;">
+      <div style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:0.75rem;">Add entry</div>
+      <div style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="control-group" style="width:100%;">
+          <label class="control-label">Type</label>
+          <div style="display:flex;gap:0.4rem;">
+            <button id="cal-type-test" class="cal-type-btn active" onclick="setCalType('test')">Test / Exam</button>
+            <button id="cal-type-event" class="cal-type-btn" onclick="setCalType('event')">Event</button>
+          </div>
+        </div>
+        <div class="control-group" style="width:100%;">
+          <label class="control-label">Title</label>
+          <input type="text" id="cal-title" placeholder="e.g. Math Midterm" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;background:var(--off-white);outline:none;">
+        </div>
+        <div class="time-range-group">
+          <label class="control-label">Time</label>
+          <div class="time-range-inputs">
+            <input type="time" id="cal-start-time" value="08:00">
+            <span class="time-range-sep">–</span>
+            <input type="time" id="cal-end-time" value="09:00">
+          </div>
+        </div>
+        <div class="control-group" style="width:100%;">
+          <label class="control-label">Teachers involved</label>
+          <div id="cal-teacher-picker"></div>
+        </div>
+        <div class="control-group" style="width:100%;">
+          <label class="control-label">Notes (optional)</label>
+          <textarea id="cal-notes" placeholder="Additional details..." rows="2" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.5rem 0.75rem;font-family:'DM Sans',sans-serif;font-size:0.875rem;background:var(--off-white);outline:none;resize:vertical;"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-icon" onclick="closeCal()">Cancel</button>
+      <button class="btn btn-gold" onclick="saveCalEntry()">Add</button>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<!-- CONFIRM MODAL -->
+<div class="modal-overlay" id="confirm-modal" style="display:none">
+  <div class="modal-box">
+    <div class="modal-title">Confirm Delete</div>
+    <p style="font-size:0.875rem;color:var(--text-secondary);" id="confirm-text"></p>
+    <div class="modal-actions">
+      <button class="btn btn-icon" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<div id="lesson-ghost">
+  <div id="ghost-subject" style="font-weight:700;font-size:0.68rem;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+  <div id="ghost-teacher" style="font-size:0.6rem;color:rgba(255,255,255,0.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+  <div id="ghost-periods" style="font-size:0.58rem;color:rgba(255,255,255,0.5);margin-top:1px;"></div>
+  <div id="ghost-conflict-label" style="display:none;font-size:0.68rem;font-weight:700;color:#ffaaaa;">🚫 Cannot place here</div>
+</div>
+
+<div class="toast-container" id="toasts"></div>
+
+<script>
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+
+const DB = {
+  teachers: ['Alfa','Anan','Andi','Andrew','Arnata','Chris','Dian','Erwin','Fanny','Firman','Hari','Ian','Ine','Intan','Janet','Jessica','Kirana','Lady','Mega','Nuni','Pallawa','Paul','Putu','Rino','Shane','Sri','Teguh','Tisri','Wahyu','Wira','Yudi','Zhang'],
+  subjects: ['Math','English','Physics','Computer Science','Science','Music','Chinese','Accounting','Christianity','Bahasa Indonesia','Biology','Islam','Chemistry','Physical Education','Buddhism','ICT'],
+  roles: ['Badminton','COS','Disciplinary','Exam Officer','Form Teacher','House Coordinator','Mini Soccer','Recess & Lunch'],
+  classes: ['JH 1 Artemis','JH 1 Auriga','JH 1 Orion','JH 2 Lyra','JH 2 Vega','JH 3 Andromeda','JH 3 Perseus','SH 1 Aquila','SH 1 Phoenix','SH 2 Pyxis','SH 2 Vela','SH 3 Aster'],
+  houses: ['Yellow','Red','Green','Purple']
+};
+
+let pendingDelete = null;
+
+// ===== NAVIGATION =====
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'schedule') buildSchedule();
+  if (name === 'settings') syncBrandingForm();
+  if (name === 'database') renderTeachers('');
+}
+
+function showDbSection(name) {
+  document.querySelectorAll('.db-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.db-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'teachers') renderTeachers('');
+  if (name === 'roles') renderRoles();
+  if (name === 'houses') renderHouses();
+}
+
+// ===== HOUSES =====
+// houseTeachers[houseName] = [teacherName, ...]
+const houseTeachers = {};
+
+function getHouseCoordinator(houseName) {
+  // Look up from roleAssignments for 'House Coordinator' where extra.house matches
+  const coords = Object.entries(roleAssignments).find(([role]) =>
+    role.toLowerCase() === 'house coordinator'
+  );
+  if (!coords) return null;
+  const match = coords[1].find(a =>
+    a.extra?.house?.toLowerCase() === houseName.toLowerCase()
+  );
+  return match?.teacher || null;
+}
+
+function renderHouses() {
+  const el = document.getElementById('list-houses');
+  const countEl = document.getElementById('count-houses');
+  if (!el) return;
+  countEl.textContent = DB.houses.length + ' items';
+  if (!DB.houses.length) { el.innerHTML = '<div class="empty-state">No houses yet</div>'; return; }
+
+  el.innerHTML = DB.houses.map((house, hidx) => {
+    const coordinator = getHouseCoordinator(house);
+    const teachers = houseTeachers[house] || [];
+    const color = houseColor(house);
+
+    const teacherChips = teachers.map((t, ti) =>
+      `<span style="display:inline-flex;align-items:center;gap:0.25rem;background:var(--navy);color:white;font-size:0.7rem;font-weight:500;padding:0.15rem 0.5rem;border-radius:20px;">
+        ${t}
+        <button onclick="removeHouseTeacher('${house.replace(/'/g,"\\'")}',${ti})" style="background:none;border:none;color:rgba(255,255,255,0.65);cursor:pointer;font-size:0.65rem;padding:0;line-height:1;">✕</button>
+      </span>`
+    ).join('');
+
+    return `<div class="role-card" id="hcard-${hidx}">
+      <div class="role-card-header" onclick="toggleHouseCard(${hidx})">
+        <span style="width:14px;height:14px;border-radius:50%;background:${color};flex-shrink:0;display:inline-block;border:2px solid rgba(0,0,0,0.10);"></span>
+        <span class="role-card-name" id="name-houses-${hidx}">${house}</span>
+        ${coordinator ? `<span class="teacher-role-chip">Coord: ${coordinator}</span>` : ''}
+        <span class="role-assigned-count">${teachers.length} teacher${teachers.length !== 1 ? 's' : ''}</span>
+        <div onclick="event.stopPropagation()" style="display:flex;gap:0.3rem;">
+          <button class="btn btn-icon btn-sm" onclick="editItem('houses',${hidx})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('houses',${hidx})">✕</button>
+        </div>
+      </div>
+      <div class="role-expand-panel" id="hpanel-${hidx}">
+        <div style="padding:0.5rem 0.625rem;border-radius:var(--radius);margin-bottom:0.625rem;background:${coordinator ? 'var(--gold-pale)' : 'var(--off-white)'};border:1px solid ${coordinator ? 'var(--gold)' : 'var(--border)'};">
+          <span style="font-size:0.68rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">House Coordinator</span><br>
+          ${coordinator
+            ? `<strong style="font-size:0.85rem;color:var(--navy);">${coordinator}</strong>`
+            : `<span style="font-size:0.775rem;color:var(--text-muted);">None assigned — add via <em>Roles → House Coordinator</em></span>`}
+        </div>
+        <div style="font-size:0.68rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:0.375rem;">Teachers in this house</div>
+        <div style="display:flex;flex-wrap:wrap;gap:0.3rem;min-height:24px;margin-bottom:0.625rem;">
+          ${teacherChips || `<span style="font-size:0.775rem;color:var(--text-muted);">None assigned</span>`}
+        </div>
+        <div class="role-add-row">
+          <div>
+            <div class="role-field-label">Add Teacher</div>
+            <select id="hadd-teacher-${hidx}" class="role-field-input" style="min-width:150px;">
+              ${DB.teachers.filter(t => !teachers.includes(t)).map(t => `<option value="${t}">${t}</option>`).join('')}
+            </select>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="addHouseTeacher('${house.replace(/'/g,"\\'")}',${hidx})">+ Assign</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function houseColor(house) {
+  const colors = { yellow: '#F5C842', red: '#D94F4F', green: '#4CAF76', purple: '#8B5CF6' };
+  return colors[house.toLowerCase()] || '#94a3b8';
+}
+
+function toggleHouseCard(hidx) {
+  document.getElementById(`hpanel-${hidx}`)?.classList.toggle('open');
+}
+
+function addHouseTeacher(house, hidx) {
+  const sel = document.getElementById(`hadd-teacher-${hidx}`);
+  if (!sel || !sel.value) return;
+  const teacher = sel.value;
+  if (!houseTeachers[house]) houseTeachers[house] = [];
+  if (houseTeachers[house].includes(teacher)) { toast(`${teacher} already in ${house}`); return; }
+  houseTeachers[house].push(teacher);
+  renderHouses();
+  document.getElementById(`hpanel-${hidx}`)?.classList.add('open');
+  toast(`${teacher} added to ${house}`);
+}
+
+function removeHouseTeacher(house, ti) {
+  if (houseTeachers[house]) {
+    houseTeachers[house].splice(ti, 1);
+    renderHouses();
+    // Re-open panel
+    const hidx = DB.houses.findIndex(h => h.toLowerCase() === house.toLowerCase());
+    if (hidx >= 0) document.getElementById(`hpanel-${hidx}`)?.classList.add('open');
+  }
+}
+
+// ===== ROLES =====
+// teacherRoles kept for backwards compat display in teacher cards
+const teacherRoles = {};
+
+// roleAssignments[roleName] = [ { teacher, periods, extra: {} }, ... ]
+const roleAssignments = {};
+
+// Special extra fields per role
+const ROLE_EXTRA_FIELDS = {
+  'Form Teacher':      [{ key: 'class', label: 'Class', type: 'class' }],
+  'House Coordinator': [{ key: 'house', label: 'House', type: 'house' }],
+  'COS':               [{ key: 'subject', label: 'Subject', type: 'subject' }, { key: 'grade', label: 'Grade Level', type: 'grade' }],
+};
+
+function getRoleExtraFields(role) {
+  // Case-insensitive match
+  const key = Object.keys(ROLE_EXTRA_FIELDS).find(k => k.toLowerCase() === role.toLowerCase());
+  return key ? ROLE_EXTRA_FIELDS[key] : [];
+}
+
+function renderRoles() {
+  const el = document.getElementById('list-roles');
+  const countEl = document.getElementById('count-roles');
+  countEl.textContent = DB.roles.length + ' items';
+  if (!DB.roles.length) { el.innerHTML = '<div class="empty-state">No roles yet</div>'; return; }
+
+  el.innerHTML = DB.roles.map((role, ridx) => {
+    const assignments = roleAssignments[role] || [];
+    const extraFields = getRoleExtraFields(role);
+    const assignedHtml = assignments.length
+      ? assignments.map((a, ai) => renderAssignmentRow(role, ridx, a, ai, extraFields)).join('')
+      : `<div style="font-size:0.775rem;color:var(--text-muted);margin-bottom:0.5rem;">No teachers assigned yet.</div>`;
+
+    // Build extra field inputs for the add row
+    const extraInputsHtml = extraFields.map(f => {
+      if (f.type === 'class') {
+        return `<div><div class="role-field-label">${f.label}</div>
+          <select id="role-add-${ridx}-${f.key}" class="role-field-input" style="min-width:120px;">
+            ${DB.classes.map(c => `<option value="${c}">${c}</option>`).join('')}
+          </select></div>`;
+      } else if (f.type === 'house') {
+        return `<div><div class="role-field-label">${f.label}</div>
+          <select id="role-add-${ridx}-${f.key}" class="role-field-input" style="min-width:100px;">
+            ${DB.houses.map(h => `<option value="${h}">${h}</option>`).join('')}
+          </select></div>`;
+      } else if (f.type === 'subject') {
+        return `<div><div class="role-field-label">${f.label}</div>
+          <select id="role-add-${ridx}-${f.key}" class="role-field-input" style="min-width:120px;">
+            ${[...DB.subjects].sort((a,b)=>a.localeCompare(b)).map(s => `<option value="${s}">${s}</option>`).join('')}
+          </select></div>`;
+      } else if (f.type === 'grade') {
+        return `<div><div class="role-field-label">${f.label}</div>
+          <select id="role-add-${ridx}-${f.key}" class="role-field-input">
+            <option value="Both">Both (JH &amp; SH)</option>
+            <option value="JH">JH only</option>
+            <option value="SH">SH only</option>
+          </select></div>`;
+      }
+      return '';
+    }).join('');
+
+    return `<div class="role-card" id="rcard-${ridx}">
+      <div class="role-card-header" onclick="toggleRoleCard(${ridx})">
+        <span class="role-card-name" id="name-roles-${ridx}">${role}</span>
+        <span class="role-assigned-count">${assignments.length} teacher${assignments.length !== 1 ? 's' : ''}</span>
+        <div onclick="event.stopPropagation()" style="display:flex;gap:0.3rem;">
+          <button class="btn btn-icon btn-sm" onclick="editItem('roles',${ridx})">✏️</button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDelete('roles',${ridx})">✕</button>
+        </div>
+      </div>
+      <div class="role-expand-panel" id="rpanel-${ridx}">
+        <div id="rassign-list-${ridx}">${assignedHtml}</div>
+        <div class="role-add-row">
+          <div><div class="role-field-label">Teacher</div>
+            <select id="role-add-${ridx}-teacher" class="role-field-input" style="min-width:130px;">
+              ${DB.teachers.map(t => `<option value="${t}">${t}</option>`).join('')}
+            </select>
+          </div>
+          <div><div class="role-field-label">Periods</div>
+            <input type="number" id="role-add-${ridx}-periods" value="0" min="0" class="role-field-input" style="width:70px;">
+          </div>
+          ${extraInputsHtml}
+          <button class="btn btn-gold btn-sm" onclick="addRoleAssignment('${role.replace(/'/g,"\\'")}',${ridx})">+ Assign</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAssignmentRow(role, ridx, assignment, ai, extraFields) {
+  const extraHtml = extraFields.map(f => {
+    const val = assignment.extra?.[f.key] || '';
+    return `<span style="font-size:0.72rem;color:var(--text-muted);">${f.label}: <strong style="color:var(--navy)">${val}</strong></span>`;
+  }).join('');
+  return `<div class="role-assignment-row" id="rassign-${ridx}-${ai}">
+    <div style="flex:1;min-width:100px;">
+      <div style="font-weight:600;font-size:0.8rem;color:var(--text-primary);">${assignment.teacher}</div>
+      <div style="display:flex;gap:0.5rem;margin-top:2px;flex-wrap:wrap;">${extraHtml}</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.35rem;">
+      <span style="font-size:0.7rem;color:var(--text-muted);">Periods:</span>
+      <input type="number" value="${assignment.periods}" min="0" class="role-field-input" style="width:60px;"
+        onchange="updateRolePeriods('${role.replace(/'/g,"\\'")}',${ai},this.value)">
+    </div>
+    <button class="btn btn-danger btn-sm" onclick="removeRoleAssignment('${role.replace(/'/g,"\\'")}',${ai},${ridx})">✕</button>
+  </div>`;
+}
+
+function toggleRoleCard(ridx) {
+  document.getElementById(`rpanel-${ridx}`)?.classList.toggle('open');
+}
+
+function addRoleAssignment(role, ridx) {
+  const teacher = document.getElementById(`role-add-${ridx}-teacher`)?.value;
+  const periods = parseInt(document.getElementById(`role-add-${ridx}-periods`)?.value) || 0;
+  if (!teacher) return;
+
+  // Build extra fields
+  const extraFields = getRoleExtraFields(role);
+  const extra = {};
+  extraFields.forEach(f => {
+    const val = document.getElementById(`role-add-${ridx}-${f.key}`)?.value || '';
+    extra[f.key] = val;
+  });
+
+  if (!roleAssignments[role]) roleAssignments[role] = [];
+  // Prevent duplicate teacher in same role (same teacher can appear once)
+  if (roleAssignments[role].some(a => a.teacher === teacher)) {
+    toast(`${teacher} already assigned to ${role}`); return;
+  }
+  roleAssignments[role].push({ teacher, periods, extra });
+
+  // Update teacherRoles for the badges in the Teachers tab
+  if (!teacherRoles[teacher]) teacherRoles[teacher] = [];
+  if (!teacherRoles[teacher].includes(role)) teacherRoles[teacher].push(role);
+
+  renderRoles();
+  // Re-open the panel that was open
+  const panel = document.getElementById(`rpanel-${ridx}`);
+  if (panel) panel.classList.add('open');
+  toast(`${teacher} assigned to ${role}`);
+}
+
+function removeRoleAssignment(role, ai, ridx) {
+  if (!roleAssignments[role]) return;
+  const removed = roleAssignments[role][ai];
+  roleAssignments[role].splice(ai, 1);
+  // Update teacherRoles badge
+  if (removed && teacherRoles[removed.teacher]) {
+    if (!roleAssignments[role].some(a => a.teacher === removed.teacher)) {
+      teacherRoles[removed.teacher] = teacherRoles[removed.teacher].filter(r => r !== role);
+    }
+  }
+  renderRoles();
+  const panel = document.getElementById(`rpanel-${ridx}`);
+  if (panel) panel.classList.add('open');
+}
+
+function updateRolePeriods(role, ai, val) {
+  if (roleAssignments[role]?.[ai]) {
+    roleAssignments[role][ai].periods = parseInt(val) || 0;
+    // Refresh teacher period counts
+    if (document.getElementById('section-teachers')?.classList.contains('active')) {
+      renderTeachers('');
+    }
+  }
+}
+
+function getTeacherPeriods(teacherName) {
+  let total = 0;
+
+  // Periods from lesson schedule
+  Object.values(lessonData).forEach(lesson => {
+    if (!lesson) return;
+    let assigned = false;
+    if (lesson.type === 'normal' || !lesson.type) {
+      assigned = (lesson.teachers || []).includes(teacherName) || lesson.teacher === teacherName;
+    } else if (lesson.type === 'split') {
+      assigned = (lesson.splits || []).some(g => (g.teachers || []).includes(teacherName));
+    } else if (lesson.type === 'cross') {
+      assigned = (lesson.teachers || []).includes(teacherName);
+    }
+    if (assigned) total += lesson.periods;
+  });
+
+  // Periods from role assignments
+  Object.values(roleAssignments).forEach(assignments => {
+    (assignments || []).forEach(a => {
+      if (a.teacher === teacherName) total += (a.periods || 0);
+    });
+  });
+
+  return total;
+}
+
+function getTeacherScheduleSummary(teacherName) {
+  // Return array of { day, class, subject, periods }
+  const summary = [];
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  Object.entries(lessonData).forEach(([key, lesson]) => {
+    if (!lesson) return;
+    const [di, ci, si] = key.split('-').map(Number);
+    let subjects = [];
+    if (lesson.type === 'normal' || !lesson.type) {
+      if ((lesson.teachers || []).includes(teacherName) || lesson.teacher === teacherName)
+        subjects.push(lesson.subject || '—');
+    } else if (lesson.type === 'split') {
+      (lesson.splits || []).forEach(g => {
+        if ((g.teachers || []).includes(teacherName)) subjects.push(g.subject || '—');
+      });
+    } else if (lesson.type === 'cross') {
+      if ((lesson.teachers || []).includes(teacherName)) subjects.push(lesson.subject || '—');
+    }
+    if (subjects.length) {
+      const dayName = days[di] || `Day ${di}`;
+      const className = DB.classes[ci] || `Class ${ci}`;
+      summary.push({ day: dayName, cls: className, subjects, periods: lesson.periods });
+    }
+  });
+  return summary;
+}
+
+function renderTeachers(filter) {
+  const el = document.getElementById('list-teachers');
+  const countEl = document.getElementById('count-teachers');
+  const items = filter
+    ? DB.teachers.filter(t => t.toLowerCase().includes(filter.toLowerCase()))
+    : DB.teachers;
+
+  countEl.textContent = DB.teachers.length + ' items';
+
+  if (!items.length) { el.innerHTML = '<div class="empty-state">No teachers found</div>'; return; }
+
+  el.innerHTML = items.map(teacher => {
+    const realIdx = DB.teachers.indexOf(teacher);
+    const periods = getTeacherPeriods(teacher);
+    const roles = teacherRoles[teacher] || [];
+    const roleBadges = roles.map(r => `<span class="teacher-role-chip">${r}</span>`).join('');
+    const periodLabel = periods > 0 ? `${periods}p` : 'No periods';
+
+    return `<div class="teacher-card" id="tcard-${realIdx}">
+      <div class="teacher-card-header" onclick="toggleTeacherCard(${realIdx})">
+        <span class="teacher-card-name" id="name-teachers-${realIdx}">${teacher}</span>
+        ${roleBadges}
+        <span class="teacher-period-badge ${periods > 0 ? 'has-periods' : ''}">${periodLabel}</span>
+        <div class="chip-actions" onclick="event.stopPropagation()">
+          <button class="btn btn-icon btn-sm" title="Edit" onclick="editItem('teachers', ${realIdx})">✏️</button>
+          <button class="btn btn-danger btn-sm" title="Delete" onclick="confirmDelete('teachers', ${realIdx})">✕</button>
+        </div>
+      </div>
+      <div class="teacher-expand-panel" id="tpanel-${realIdx}">
+        ${periods > 0 ? `<div class="teacher-detail-row" style="flex-direction:column;gap:0.25rem;">
+          <span class="teacher-detail-label" style="margin-bottom:0.25rem;">Schedule (${periods} total periods)</span>
+          ${getTeacherScheduleSummary(teacher).map(s =>
+            `<div style="font-size:0.775rem;color:var(--text-secondary);">
+              <strong style="color:var(--navy)">${s.day}</strong> · ${s.cls} · ${s.subjects.join(', ')} · ${s.periods}p
+            </div>`).join('')}
+        </div>` : `<div style="font-size:0.775rem;color:var(--text-muted);">No lessons assigned yet.</div>`}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleTeacherCard(idx) {
+  const panel = document.getElementById(`tpanel-${idx}`);
+  if (panel) panel.classList.toggle('open');
+}
+
+// ===== DATABASE =====
+function renderList(type, filter) {
+  const el = document.getElementById('list-' + type);
+  const countEl = document.getElementById('count-' + type);
+  const items = filter
+    ? DB[type].filter(i => i.toLowerCase().includes(filter.toLowerCase()))
+    : DB[type];
+
+  countEl.textContent = DB[type].length + ' items';
+
+  if (items.length === 0) {
+    el.innerHTML = '<div class="empty-state">No items found</div>';
+    return;
+  }
+
+  el.innerHTML = items.map((item, idx) => {
+    const realIdx = DB[type].indexOf(item);
+    return `<div class="item-chip" id="chip-${type}-${realIdx}">
+      <span class="item-name" id="name-${type}-${realIdx}">${item}</span>
+      <div class="chip-actions">
+        <button class="btn btn-icon btn-sm" title="Edit" onclick="editItem('${type}', ${realIdx})">✏️</button>
+        <button class="btn btn-danger btn-sm" title="Delete" onclick="confirmDelete('${type}', ${realIdx})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function addItem(type) {
+  const input = document.getElementById('input-' + type);
+  const val = input.value.trim();
+  if (!val) return;
+  if (DB[type].map(x=>x.toLowerCase()).includes(val.toLowerCase())) {
+    toast('Already exists: ' + val, 'warn');
+    return;
+  }
+  DB[type].push(val);
+  DB[type].sort((a,b)=>a.localeCompare(b));
+  input.value = '';
+  if (type === 'teachers') renderTeachers('');
+  else if (type === 'roles') renderRoles();
+  else if (type === 'houses') renderHouses();
+  else renderList(type, '');
+  toast(val + ' added');
+}
+
+let editingItem = null;
+function editItem(type, idx) {
+  if (editingItem) finishEdit(editingItem.type, editingItem.idx, false);
+  const nameEl = document.getElementById('name-' + type + '-' + idx);
+  if (!nameEl) return;
+  const oldVal = DB[type][idx];
+  editingItem = { type, idx, old: oldVal };
+  nameEl.innerHTML = `<input class="item-name editing" id="edit-input-${type}-${idx}" value="${oldVal}" onkeydown="handleEditKey(event,'${type}',${idx})" onblur="finishEdit('${type}',${idx},true)" style="font-size:inherit;font-weight:inherit;font-family:'DM Sans',sans-serif;">`;
+  document.getElementById(`edit-input-${type}-${idx}`).focus();
+}
+
+function handleEditKey(e, type, idx) {
+  if (e.key === 'Enter') finishEdit(type, idx, true);
+  if (e.key === 'Escape') finishEdit(type, idx, false);
+}
+
+function finishEdit(type, idx, save) {
+  const input = document.getElementById(`edit-input-${type}-${idx}`);
+  if (!input) { editingItem = null; return; }
+  if (save) {
+    const val = input.value.trim();
+    if (val && val !== DB[type][idx]) {
+      DB[type][idx] = val;
+      toast(val + ' updated');
+    }
+  }
+  editingItem = null;
+  if (type === 'teachers') renderTeachers('');
+  else if (type === 'roles') renderRoles();
+  else if (type === 'houses') renderHouses();
+  else renderList(type, '');
+}
+
+function confirmDelete(type, idx) {
+  pendingDelete = { type, idx };
+  document.getElementById('confirm-text').textContent = `Delete "${DB[type][idx]}"?`;
+  document.getElementById('confirm-ok').onclick = doDelete;
+  document.getElementById('confirm-modal').style.display = 'flex';
+}
+
+function doDelete() {
+  const { type, idx } = pendingDelete;
+  const name = DB[type][idx];
+  DB[type].splice(idx, 1);
+  if (type === 'teachers') renderTeachers('');
+  else if (type === 'roles') renderRoles();
+  else if (type === 'houses') renderHouses();
+  else renderList(type, '');
+  closeModal();
+  toast(name + ' deleted');
+}
+
+function closeModal() {
+  document.getElementById('confirm-modal').style.display = 'none';
+  pendingDelete = null;
+}
+
+// ===== SCHEDULE =====
+let scheduleData = {};   // kept for backward compat (unused now)
+let specialEvents = [];
+let lessonData = {};     // key: "di-ci-si" -> { subject, teacher, periods }
+let currentScheduleSlots = [];
+
+function getPeriodMin() {
+  return parseInt(document.getElementById('sched-period')?.value) || 30;
+}
+
+function getIntervalMin() {
+  return parseInt(document.getElementById('sched-interval')?.value) || 15;
+}
+
+function getSlotsPerPeriod() {
+  return Math.max(1, Math.round(getPeriodMin() / getIntervalMin()));
+}
+
+function timeToMin(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+function minToTime(m) {
+  const h = Math.floor(m/60);
+  const min = m % 60;
+  return String(h).padStart(2,'0') + ':' + String(min).padStart(2,'0');
+}
+
+// Active filters
+let activeFilters = { days: new Set(DAYS), classes: new Set(DB.classes), teachers: new Set(['— (unassigned)', ...DB.teachers]) };
+
+// ===== LESSON MODAL =====
+let placingLesson = null;
+let currentLessonType = 'normal';
+let editingLesson = null;
+
+function setLessonType(type) {
+  currentLessonType = type;
+  ['normal','cross'].forEach(t => {
+    document.getElementById(`ltype-${t}`).style.display = t === type ? 'block' : 'none';
+    document.getElementById(`ltab-${t}`).classList.toggle('active', t === type);
+  });
+  const clsGroup = document.getElementById('lesson-class-group');
+  if (clsGroup) clsGroup.style.display = type === 'cross' ? 'none' : 'block';
+}
+
+// ---- Normal subject rows ----
+let normalSubjectRows = 0;
+
+function addNormalSubjectRow(data = null) {
+  normalSubjectRows++;
+  const n = normalSubjectRows;
+  const subOpts = [...DB.subjects].sort((a,b) => a.localeCompare(b)).map(s => `<option value="${s}">${s}</option>`).join('');
+  const pickerId = `normal-teacher-picker-${n}`;
+  const row = document.createElement('div');
+  row.id = `normal-row-${n}`;
+  row.style.cssText = 'border:1px solid var(--border);border-radius:var(--radius);padding:0.65rem 0.75rem;background:var(--off-white);position:relative;';
+  const label = n === 1 ? 'Subject' : `Subject / Group ${n}`;
+  row.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+      <span style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">${label}</span>
+      ${n > 1 ? `<button onclick="document.getElementById('normal-row-${n}').remove()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;padding:0;" title="Remove">✕</button>` : ''}
+    </div>
+    <div class="control-group" style="width:100%;margin-bottom:0.5rem;">
+      <label class="control-label">Subject</label>
+      <select id="normal-subject-${n}" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.4rem 0.65rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;background:var(--white);outline:none;">${subOpts}</select>
+    </div>
+    <div class="control-group" style="width:100%;">
+      <label class="control-label">Teacher(s) <span style="color:var(--danger);font-size:0.7rem;">required</span></label>
+      <div id="${pickerId}"></div>
+    </div>`;
+  document.getElementById('normal-subject-list').appendChild(row);
+  // Build picker only after the row is in the DOM
+  requestAnimationFrame(() => {
+    buildTeacherPicker(pickerId);
+    if (data) {
+      document.getElementById(`normal-subject-${n}`).value = data.subject || '';
+      pickerState[pickerId] = [...(data.teachers || [])];
+      renderTeacherPicker(pickerId);
+    }
+  });
+}
+
+function openLessonModal() {
+  editingLesson = null;
+  document.getElementById('lesson-modal-title').textContent = 'Add Lesson';
+  document.getElementById('lesson-modal-help').textContent = 'Fill in details, then click a cell to place.';
+  document.getElementById('lesson-action-btn').textContent = 'Place →';
+  const clsOpts = DB.classes.map((c,i) => `<option value="${i}">${c}</option>`).join('');
+  document.getElementById('lesson-class').innerHTML = clsOpts;
+
+  // Init normal with 1 subject row
+  normalSubjectRows = 0;
+  document.getElementById('normal-subject-list').innerHTML = '';
+  addNormalSubjectRow();
+
+  // Init cross-class with 2 rows
+  crossClassRows = 0;
+  document.getElementById('cross-class-list').innerHTML = '';
+  addCrossClassRow(); addCrossClassRow();
+
+  setLessonType('normal');
+  document.getElementById('lesson-periods').value = 1;
+  updateLessonDuration();
+  document.getElementById('lesson-modal').style.display = 'flex';
+}
+
+function updateLessonDuration() {
+  const p = parseInt(document.getElementById('lesson-periods').value) || 1;
+  document.getElementById('lesson-duration-label').textContent = `= ${p * getPeriodMin()} min`;
+}
+
+function collectLessonFromModal(periods) {
+  if (currentLessonType === 'normal') {
+    const clsEl = document.getElementById('lesson-class');
+    const ci = clsEl ? parseInt(clsEl.value) : 0;
+    // Gather all subject rows
+    const rows = [...document.querySelectorAll('#normal-subject-list [id^="normal-row-"]')];
+    const groups = [];
+    for (const row of rows) {
+      const n = row.id.replace('normal-row-','');
+      const subject = document.getElementById(`normal-subject-${n}`)?.value || '';
+      const teachers = getTeachersFromPicker(`normal-teacher-picker-${n}`);
+      if (!teachers.length) { toast(`Assign at least one teacher for subject ${n}`); return; }
+      groups.push({ subject, teachers });
+    }
+    if (groups.length === 1) {
+      return { type: 'normal', ci, subject: groups[0].subject, teachers: groups[0].teachers, periods };
+    } else {
+      // Multiple groups = split-style, stored as 'split' but in normal tab
+      return { type: 'split', ci, splits: groups, periods };
+    }
+
+  } else if (currentLessonType === 'cross') {
+    const rows = [...document.querySelectorAll('#cross-class-list [id^="cross-row-"]')];
+    const crossEntries = [];
+    for (const row of rows) {
+      const n = row.id.replace('cross-row-','');
+      const rowCi = parseInt(document.getElementById(`cross-class-${n}`)?.value);
+      const subject = document.getElementById(`cross-subject-${n}`)?.value || '';
+      const teachers = getTeachersFromPicker(`cross-teacher-picker-${n}`);
+      if (!teachers.length) { toast(`Assign teachers for Class ${n}`); return; }
+      crossEntries.push({ ci: rowCi, subject, teachers });
+    }
+    const ciSet = new Set(crossEntries.map(e => e.ci));
+    if (ciSet.size < crossEntries.length) { toast('Each class must be different'); return; }
+    return { type: 'cross', ci: crossEntries[0].ci, crossCiSet: ciSet, crossEntries, periods };
+  }
+  return null;
+}
+
+function readyToPlace() {
+  const periods = parseInt(document.getElementById('lesson-periods').value) || 1;
+  const nextLesson = collectLessonFromModal(periods);
+  if (!nextLesson) return;
+
+  if (editingLesson) {
+    updateEditedLesson(nextLesson);
+    return;
+  }
+
+  placingLesson = nextLesson;
+
+  document.getElementById('lesson-modal').style.display = 'none';
+  updateGhostContent({ conflict: false });
+  const ghost = document.getElementById('lesson-ghost');
+  ghost.classList.add('visible');
+  ghost.style.left = '-9999px'; ghost.style.top = '-9999px';
+  document.addEventListener('mousemove', onGhostMove);
+  document.addEventListener('keydown', onEscCancel);
+
+  let banner = document.getElementById('placement-banner');
+  if (!banner) {
+    banner = document.createElement('div'); banner.id = 'placement-banner';
+    banner.style.cssText = 'position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:0.625rem 1.25rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);font-size:0.82rem;font-weight:500;z-index:9997;display:flex;align-items:center;gap:1rem;border:1px solid var(--gold);white-space:nowrap;';
+    document.body.appendChild(banner);
+  }
+  const isCross = currentLessonType === 'cross';
+  const anchorClass = DB.classes[placingLesson.ci];
+  banner.innerHTML = `<span>${isCross ? '[Cross-Class] Click a cell in any listed class' : `Click a cell in <strong style="color:var(--gold-light)">${anchorClass}</strong>`} to place · <kbd style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:0.8rem;">Esc</kbd> to cancel</span>
+    <button onclick="cancelLessonPlacement()" style="background:rgba(255,255,255,0.15);border:none;border-radius:4px;color:white;padding:0.2rem 0.65rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;">Cancel</button>`;
+  banner.style.display = 'flex';
+  renderScheduleTable();
+}
+
+// ---- Teacher Picker ----
+const pickerState = {};
+
+function buildTeacherPicker(containerId) {
+  pickerState[containerId] = [];
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  container.innerHTML = `
+    <div class="teacher-picker" id="${containerId}-box">
+      <div class="teacher-picker-wrap">
+        <input class="teacher-picker-input" id="${containerId}-input" placeholder="Type to add…"
+          oninput="filterTeacherPicker('${containerId}', this.value)"
+          onfocus="showTeacherDropdown('${containerId}')"
+          onblur="setTimeout(()=>hideTeacherDropdown('${containerId}'),150)">
+        <div class="teacher-picker-dropdown" id="${containerId}-drop" style="display:none;"></div>
+      </div>
+    </div>`;
+}
+
+function showTeacherDropdown(id) {
+  filterTeacherPicker(id, document.getElementById(`${id}-input`)?.value || '');
+}
+function filterTeacherPicker(id, query) {
+  const drop = document.getElementById(`${id}-drop`);
+  if (!drop) return;
+  const selected = pickerState[id] || [];
+  const matches = DB.teachers.filter(t => !selected.includes(t) && t.toLowerCase().includes(query.toLowerCase()));
+  drop.innerHTML = matches.length
+    ? matches.map(t => `<div class="teacher-picker-option" onmousedown="addTeacherToPicker('${id}','${t.replace(/'/g,"\\'")}');event.preventDefault();">${t}</div>`).join('')
+    : `<div class="teacher-picker-option" style="color:var(--text-muted);">No matches</div>`;
+  drop.style.display = 'block';
+}
+function hideTeacherDropdown(id) {
+  const d = document.getElementById(`${id}-drop`);
+  if (d) d.style.display = 'none';
+}
+function addTeacherToPicker(id, teacher) {
+  if (!pickerState[id]) pickerState[id] = [];
+  if (pickerState[id].includes(teacher)) return;
+  pickerState[id].push(teacher);
+  renderTeacherPicker(id);
+  const input = document.getElementById(`${id}-input`);
+  if (input) { input.value = ''; }
+  hideTeacherDropdown(id);
+}
+function removeTeacherFromPicker(id, teacher) {
+  pickerState[id] = (pickerState[id] || []).filter(t => t !== teacher);
+  renderTeacherPicker(id);
+}
+function renderTeacherPicker(id) {
+  const box = document.getElementById(`${id}-box`);
+  if (!box) return;
+  box.querySelectorAll('.teacher-chip').forEach(c => c.remove());
+  const wrap = box.querySelector('.teacher-picker-wrap');
+  (pickerState[id] || []).forEach(t => {
+    const chip = document.createElement('div');
+    chip.className = 'teacher-chip';
+    chip.innerHTML = `${t} <button class="teacher-chip-remove" onmousedown="removeTeacherFromPicker('${id}','${t.replace(/'/g,"\\'")}');event.preventDefault();">✕</button>`;
+    box.insertBefore(chip, wrap);
+  });
+}
+function getTeachersFromPicker(id) { return pickerState[id] || []; }
+
+let crossClassRows = 0;
+function addCrossClassRow(data = null) {
+  crossClassRows++;
+  const n = crossClassRows;
+  const clsOpts = DB.classes.map((c,i) => `<option value="${i}">${c}</option>`).join('');
+  const subOpts = [...DB.subjects].sort((a,b) => a.localeCompare(b)).map(s => `<option value="${s}">${s}</option>`).join('');
+  const pickerId = `cross-teacher-picker-${n}`;
+  const row = document.createElement('div');
+  row.id = `cross-row-${n}`;
+  row.style.cssText = 'border:1px solid var(--border);border-radius:var(--radius);padding:0.65rem 0.75rem;background:var(--off-white);position:relative;';
+  row.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem;">
+      <span style="font-size:0.7rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;">Class ${n}</span>
+      ${n > 2 ? `<button onclick="document.getElementById('cross-row-${n}').remove()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;padding:0;" title="Remove">✕</button>` : ''}
+    </div>
+    <div class="control-group" style="width:100%;margin-bottom:0.5rem;">
+      <label class="control-label">Class</label>
+      <select id="cross-class-${n}" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.4rem 0.65rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;background:var(--white);outline:none;">${clsOpts}</select>
+    </div>
+    <div class="control-group" style="width:100%;margin-bottom:0.5rem;">
+      <label class="control-label">Subject</label>
+      <select id="cross-subject-${n}" style="width:100%;border:1px solid var(--border);border-radius:var(--radius);padding:0.4rem 0.65rem;font-family:'DM Sans',sans-serif;font-size:0.8rem;background:var(--white);outline:none;">${subOpts}</select>
+    </div>
+    <div class="control-group" style="width:100%;">
+      <label class="control-label">Teacher(s) <span style="color:var(--danger);font-size:0.7rem;">required</span></label>
+      <div id="${pickerId}"></div>
+    </div>`;
+  document.getElementById('cross-class-list').appendChild(row);
+  buildTeacherPicker(pickerId);
+  if (data) {
+    document.getElementById(`cross-class-${n}`).value = data.ci;
+    document.getElementById(`cross-subject-${n}`).value = data.subject || '';
+    pickerState[pickerId] = [...(data.teachers || [])];
+    renderTeacherPicker(pickerId);
+  }
+}
+
+function openEditLesson(key, ci) {
+  if (placingLesson) return;
+  const lesson = lessonData[key];
+  if (!lesson) return;
+  editingLesson = { key, ci, lesson: { ...lesson } };
+  document.getElementById('lesson-modal-title').textContent = 'Edit Lesson';
+  document.getElementById('lesson-modal-help').textContent = 'Update the lesson details below.';
+  document.getElementById('lesson-action-btn').textContent = 'Update';
+
+  const clsOpts = DB.classes.map((c,i) => `<option value="${i}">${c}</option>`).join('');
+  document.getElementById('lesson-class').innerHTML = clsOpts;
+  normalSubjectRows = 0;
+  crossClassRows = 0;
+  document.getElementById('normal-subject-list').innerHTML = '';
+  document.getElementById('cross-class-list').innerHTML = '';
+
+  if (lesson.type === 'cross') {
+    (lesson.crossEntries || []).forEach(entry => addCrossClassRow(entry));
+    if ((lesson.crossEntries || []).length < 2) addCrossClassRow();
+    setLessonType('cross');
+  } else {
+    document.getElementById('lesson-class').value = ci;
+    const groups = lesson.type === 'split'
+      ? (lesson.splits || [])
+      : [{ subject: lesson.subject || '', teachers: lesson.teachers || (lesson.teacher ? [lesson.teacher] : []) }];
+    groups.forEach(group => addNormalSubjectRow(group));
+    setLessonType('normal');
+  }
+
+  document.getElementById('lesson-periods').value = lesson.periods || 1;
+  updateLessonDuration();
+  document.getElementById('lesson-modal').style.display = 'flex';
+}
+
+function updateEditedLesson(nextLesson) {
+  const edit = editingLesson;
+  if (!edit) return;
+  const [di, oldCi, si] = edit.key.split('-').map(Number);
+  const oldLesson = edit.lesson;
+  const restoreEntries = [];
+
+  if (oldLesson.type === 'cross' && oldLesson.crossGroupId) {
+    Object.keys(lessonData).forEach(k => {
+      if (lessonData[k]?.crossGroupId === oldLesson.crossGroupId) {
+        restoreEntries.push([k, lessonData[k]]);
+        delete lessonData[k];
+      }
+    });
+  } else {
+    restoreEntries.push([edit.key, lessonData[edit.key]]);
+    delete lessonData[edit.key];
+  }
+
+  const targetCi = nextLesson.type === 'cross' ? nextLesson.crossEntries[0].ci : nextLesson.ci;
+  if (!canPlaceLessonSegment(nextLesson, di, targetCi ?? oldCi, si, nextLesson.periods, DAYS[di])) {
+    restoreEntries.forEach(([k, lesson]) => { if (lesson) lessonData[k] = lesson; });
+    toast('Cannot update here — conflict');
+    return;
+  }
+  saveLessonSegment(di, targetCi ?? oldCi, si, nextLesson, nextLesson.periods);
+  editingLesson = null;
+  document.getElementById('lesson-modal').style.display = 'none';
+  renderScheduleTable();
+  saveAll();
+  toast('Lesson updated');
+}
+
+function updateGhostContent(conflictResult) {
+  if (!placingLesson) return;
+  const isConflict = conflictResult && conflictResult.conflict;
+  const splitPlan = conflictResult && conflictResult.splitPlan;
+  const reason = isConflict ? conflictResult.reason : '';
+  const msgs = {
+    'timestamp':     '🚫 Timestamp block here',
+    'teacher':       '🚫 Teacher clash',
+    'occupied':      '🚫 Already occupied',
+    'out-of-bounds': '🚫 Not enough slots',
+    'wrong-class':   '🚫 Wrong class',
+  };
+  document.getElementById('ghost-subject').textContent = placingLesson.type === 'cross'
+    ? (placingLesson.crossEntries?.map(e => e.subject).join(' / ') || 'Cross-class')
+    : placingLesson.type === 'split'
+    ? (placingLesson.splits?.map(s => s.subject).join(' / ') || 'Split')
+    : (placingLesson.subject || '');
+  const tList = placingLesson.type === 'split'
+    ? placingLesson.splits?.flatMap(s => s.teachers).join(', ')
+    : placingLesson.teachers?.join(', ') || placingLesson.crossEntries?.flatMap(e=>e.teachers).join(', ') || '';
+  document.getElementById('ghost-teacher').textContent = tList;
+  document.getElementById('ghost-periods').textContent = splitPlan
+    ? `Splits ${splitPlan.segments.map(s => s.periods + 'p').join(' + ')} around ${splitPlan.event?.type || 'timestamp'}`
+    : `${placingLesson.periods}p · ${placingLesson.periods * getPeriodMin()}min`;
+  document.getElementById('ghost-conflict-label').textContent = isConflict ? (msgs[reason] || '🚫 Cannot place here') : '';
+  document.getElementById('ghost-conflict-label').style.display = isConflict ? 'block' : 'none';
+  document.getElementById('ghost-subject').style.display = isConflict ? 'none' : 'block';
+  document.getElementById('ghost-teacher').style.display = isConflict ? 'none' : 'block';
+  document.getElementById('ghost-periods').style.display = isConflict ? 'none' : 'block';
+  const ghost = document.getElementById('lesson-ghost');
+  if (isConflict) ghost.classList.add('conflict'); else ghost.classList.remove('conflict');
+}
+
+function onCellHover(e, di, ci, si, dayName) {
+  if (!placingLesson) return;
+  e.stopPropagation();
+  ci = getEffectivePlacementCi(e, ci);
+  const ghost = document.getElementById('lesson-ghost');
+  const td = e.currentTarget;
+  const rect = td.getBoundingClientRect();
+  const interval = parseInt(document.getElementById('sched-interval').value) || 15;
+  const rowH = rect.height;
+  const totalH = (placingLesson.periods * getPeriodMin() / interval) * rowH;
+
+  // For cross-class: measure total width across all class columns
+  let totalW = rect.width;
+  if (placingLesson.type === 'cross' && placingLesson.crossCiSet) {
+    // Find all visible TDs in this row that belong to cross-class entries
+    const row = td.closest('tr');
+    if (row) {
+      const allTds = [...row.querySelectorAll('td[onmouseenter]')];
+      const crossCis = placingLesson.crossEntries.map(e => e.ci);
+      // Find the leftmost and rightmost TDs among the cross entries in this day
+      const dayTds = allTds.filter(cell => {
+        const match = cell.getAttribute('onmouseenter')?.match(/onCellHover\(event,(\d+),(\d+)/);
+        if (!match) return false;
+        const cellDi = parseInt(match[1]), cellCi = parseInt(match[2]);
+        return cellDi === di && crossCis.includes(cellCi);
+      });
+      if (dayTds.length > 1) {
+        const rects = dayTds.map(c => c.getBoundingClientRect());
+        const leftX = Math.min(...rects.map(r => r.left));
+        const rightX = Math.max(...rects.map(r => r.right));
+        totalW = rightX - leftX;
+        ghost.style.left = leftX + 'px';
+        ghost.style.top = rect.top + 'px';
+        ghost.style.width = totalW + 'px';
+        ghost.style.height = Math.max(rowH, totalH) + 'px';
+        ghost.classList.add('snapped');
+        const splitPlan = getSplitPlacementPlan(e, di, ci, si, dayName);
+        const conflictResult = splitPlan ? { conflict: false, splitPlan } : checkConflict(di, ci, si, dayName);
+        updateGhostContent(conflictResult);
+        return;
+      }
+    }
+  }
+
+  ghost.style.left = rect.left + 'px';
+  ghost.style.top = rect.top + 'px';
+  ghost.style.width = rect.width + 'px';
+  ghost.style.height = Math.max(rowH, totalH) + 'px';
+  ghost.classList.add('snapped');
+  const splitPlan = getSplitPlacementPlan(e, di, ci, si, dayName);
+  const conflictResult = splitPlan ? { conflict: false, splitPlan } : checkConflict(di, ci, si, dayName);
+  updateGhostContent(conflictResult);
+}
+
+function onCellLeave() {
+  const ghost = document.getElementById('lesson-ghost');
+  ghost.classList.remove('snapped', 'conflict');
+  ghost.style.width = '';
+  ghost.style.height = '';
+  updateGhostContent({ conflict: false });
+}
+
+function checkConflict(di, ci, si, dayName) {
+  if (!placingLesson) return { conflict: false };
+  const interval = parseInt(document.getElementById('sched-interval').value) || 15;
+  const slots = getSlots();
+  const slotsNeeded = Math.max(1, Math.round((placingLesson.periods * getPeriodMin()) / interval));
+
+  // 1. Wrong class — for cross-class, any ci in crossCiSet is valid; for others must match exactly
+  if (placingLesson.type === 'cross') {
+    if (!placingLesson.crossCiSet?.has(ci)) return { conflict: true, reason: 'wrong-class' };
+  } else {
+    if (ci !== placingLesson.ci) return { conflict: true, reason: 'wrong-class' };
+  }
+
+  // Build a set of all slot indices this new bubble would occupy
+  const newSpan = [];
+  for (let r = 0; r < slotsNeeded; r++) newSpan.push(si + r);
+
+  // Out of bounds
+  if (newSpan[newSpan.length - 1] >= slots.length) return { conflict: true, reason: 'out-of-bounds' };
+
+  const cls = DB.classes[ci];
+
+  for (const checkSi of newSpan) {
+    const slot = slots[checkSi];
+
+    // 2. Timestamp / special event touching any part of the span
+    if (getEventForCell(dayName, cls, slot)) {
+      return { conflict: true, reason: 'timestamp' };
+    }
+
+    // 3. Existing lesson in the same cell
+    if (lessonData[`${di}-${ci}-${checkSi}`]) {
+      return { conflict: true, reason: 'occupied' };
+    }
+
+    // 4. Teacher conflict — check ALL classes in same day
+    const teachersToCheck = placingLesson.teachers || (placingLesson.splits?.flatMap(s => s.teachers)) || [];
+    for (const teacher of teachersToCheck) {
+      if (!teacher || teacher === '—') continue;
+      for (let otherCi = 0; otherCi < DB.classes.length; otherCi++) {
+        if (otherCi === ci) continue;
+        for (let anchorSi = 0; anchorSi <= checkSi; anchorSi++) {
+          const otherLesson = lessonData[`${di}-${otherCi}-${anchorSi}`];
+          if (!otherLesson) continue;
+          const otherTeachers = otherLesson.teachers || (otherLesson.splits?.flatMap(s => s.teachers)) || (otherLesson.teacher ? [otherLesson.teacher] : []);
+          if (!otherTeachers.includes(teacher)) continue;
+          const otherSpan = Math.max(1, Math.round((otherLesson.periods * getPeriodMin()) / interval));
+          if (anchorSi <= checkSi && checkSi < anchorSi + otherSpan) {
+            return { conflict: true, reason: 'teacher' };
+          }
+        }
+      }
+    }
+  }
+
+  return { conflict: false };
+}
+
+function getLessonTeachers(lesson) {
+  return lesson.teachers || (lesson.splits?.flatMap(s => s.teachers)) || (lesson.crossEntries?.flatMap(e => e.teachers)) || (lesson.teacher ? [lesson.teacher] : []);
+}
+
+function getPlacementClassIndices(lesson, ci) {
+  return lesson.type === 'cross' && lesson.crossEntries
+    ? lesson.crossEntries.map(e => e.ci)
+    : [ci];
+}
+
+function lessonCoversSlot(di, ci, si) {
+  const interval = getIntervalMin();
+  for (let anchorSi = 0; anchorSi <= si; anchorSi++) {
+    const lesson = lessonData[`${di}-${ci}-${anchorSi}`];
+    if (!lesson) continue;
+    const span = Math.max(1, Math.round((lesson.periods * getPeriodMin()) / interval));
+    if (anchorSi <= si && si < anchorSi + span) return lesson;
+  }
+  return null;
+}
+
+function canPlaceLessonSegment(lesson, di, ci, si, periods, dayName) {
+  const slots = getSlots();
+  const slotsNeeded = periods * getSlotsPerPeriod();
+  if (periods <= 0) return true;
+  if (si < 0 || si + slotsNeeded > slots.length) return false;
+  if (lesson.type === 'cross') {
+    if (!lesson.crossCiSet?.has(ci)) return false;
+  } else if (ci !== lesson.ci) {
+    return false;
+  }
+
+  const targetCis = getPlacementClassIndices(lesson, ci);
+  const targetSet = new Set(targetCis);
+  for (let checkSi = si; checkSi < si + slotsNeeded; checkSi++) {
+    for (const targetCi of targetCis) {
+      const cls = DB.classes[targetCi];
+      if (getEventForCell(dayName, cls, slots[checkSi])) return false;
+      if (lessonCoversSlot(di, targetCi, checkSi)) return false;
+    }
+
+    for (const teacher of getLessonTeachers(lesson)) {
+      if (!teacher) continue;
+      for (let otherCi = 0; otherCi < DB.classes.length; otherCi++) {
+        if (targetSet.has(otherCi)) continue;
+        const otherLesson = lessonCoversSlot(di, otherCi, checkSi);
+        if (otherLesson && getLessonTeachers(otherLesson).includes(teacher)) return false;
+      }
+    }
+  }
+  return true;
+}
+
+function getEventRangeAt(dayName, className, slots, si) {
+  const ev = getEventForCell(dayName, className, slots[si]);
+  if (!ev) return null;
+  let startSi = si;
+  while (startSi > 0) {
+    const prev = getEventForCell(dayName, className, slots[startSi - 1]);
+    if (!prev || prev.id !== ev.id) break;
+    startSi--;
+  }
+  let endSi = si;
+  while (endSi + 1 < slots.length) {
+    const next = getEventForCell(dayName, className, slots[endSi + 1]);
+    if (!next || next.id !== ev.id) break;
+    endSi++;
+  }
+  return { event: ev, startSi, endSi };
+}
+
+function findFirstEventInLessonSpan(lesson, di, ci, si, dayName, periods) {
+  const slots = getSlots();
+  const slotsNeeded = periods * getSlotsPerPeriod();
+  const targetCis = getPlacementClassIndices(lesson, ci);
+  for (let checkSi = si; checkSi < Math.min(slots.length, si + slotsNeeded); checkSi++) {
+    for (const targetCi of targetCis) {
+      const range = getEventRangeAt(dayName, DB.classes[targetCi], slots, checkSi);
+      if (range) return range;
+    }
+  }
+  return null;
+}
+
+function buildSplitPlanAroundRange(lesson, di, ci, dayName, range, desiredBeforePeriods, fixedStartSi = null) {
+  if (!range || lesson.periods < 2) return null;
+  const totalPeriods = lesson.periods;
+  const slotsPerPeriod = getSlotsPerPeriod();
+  const candidates = [];
+  for (let before = 1; before < totalPeriods; before++) candidates.push(before);
+  candidates.sort((a, b) => Math.abs(a - desiredBeforePeriods) - Math.abs(b - desiredBeforePeriods));
+
+  for (const beforePeriods of candidates) {
+    const afterPeriods = totalPeriods - beforePeriods;
+    const beforeSi = fixedStartSi ?? (range.startSi - beforePeriods * slotsPerPeriod);
+    if (fixedStartSi !== null && fixedStartSi + beforePeriods * slotsPerPeriod !== range.startSi) continue;
+    const afterSi = range.endSi + 1;
+    if (
+      canPlaceLessonSegment(lesson, di, ci, beforeSi, beforePeriods, dayName) &&
+      canPlaceLessonSegment(lesson, di, ci, afterSi, afterPeriods, dayName)
+    ) {
+      return {
+        event: range.event,
+        segments: [
+          { si: beforeSi, periods: beforePeriods },
+          { si: afterSi, periods: afterPeriods },
+        ],
+      };
+    }
+  }
+  return null;
+}
+
+function getSplitPlacementPlan(evt, di, ci, si, dayName) {
+  if (!placingLesson || placingLesson.periods < 2) return null;
+  const isCrossValid = placingLesson.type === 'cross' && placingLesson.crossCiSet?.has(ci);
+  if (!isCrossValid && placingLesson.ci !== ci) return null;
+
+  const slots = getSlots();
+  const clickedRange = getEventRangeAt(dayName, DB.classes[ci], slots, si);
+  if (clickedRange) {
+    const rect = evt?.currentTarget?.getBoundingClientRect?.();
+    const yRatio = rect ? Math.min(0.95, Math.max(0.05, (evt.clientY - rect.top) / Math.max(1, rect.height))) : 0.5;
+    const desiredBefore = Math.max(1, Math.min(placingLesson.periods - 1, Math.round(placingLesson.periods * yRatio)));
+    return buildSplitPlanAroundRange(placingLesson, di, ci, dayName, clickedRange, desiredBefore);
+  }
+
+  const spanRange = findFirstEventInLessonSpan(placingLesson, di, ci, si, dayName, placingLesson.periods);
+  if (!spanRange) return null;
+  const beforePeriods = Math.floor((spanRange.startSi - si) / getSlotsPerPeriod());
+  return buildSplitPlanAroundRange(placingLesson, di, ci, dayName, spanRange, beforePeriods, si);
+}
+
+function getEffectivePlacementCi(evt, fallbackCi) {
+  if (!placingLesson) return fallbackCi;
+  const cell = evt?.currentTarget;
+  const spansClasses = cell && parseInt(cell.getAttribute('colspan') || '1') > 1;
+  if (!spansClasses) return fallbackCi;
+  if (placingLesson.type === 'cross') {
+    return placingLesson.crossCiSet?.has(fallbackCi) ? fallbackCi : placingLesson.crossEntries?.[0]?.ci ?? fallbackCi;
+  }
+  return placingLesson.ci ?? fallbackCi;
+}
+
+function saveLessonSegment(di, ci, si, lesson, periods) {
+  const startMin = getSlots()[si]?.from;
+  if (lesson.type === 'cross') {
+    const groupId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    lesson.crossEntries.forEach(entry => {
+      lessonData[`${di}-${entry.ci}-${si}`] = {
+        type: 'cross', subject: entry.subject, teachers: entry.teachers,
+        periods, startMin, crossGroupId: groupId, crossEntries: lesson.crossEntries
+      };
+    });
+  } else if (lesson.type === 'split') {
+    lessonData[`${di}-${ci}-${si}`] = { type: 'split', splits: lesson.splits, periods, startMin };
+  } else {
+    lessonData[`${di}-${ci}-${si}`] = { type: 'normal', subject: lesson.subject, teachers: lesson.teachers, periods, startMin };
+  }
+}
+
+function onGhostMove(e) {
+  const ghost = document.getElementById('lesson-ghost');
+  if (!ghost || !ghost.classList.contains('visible')) return;
+  if (ghost.classList.contains('snapped')) return; // snapped to cell, don't follow cursor
+  ghost.style.left = (e.clientX + 14) + 'px';
+  ghost.style.top = (e.clientY + 14) + 'px';
+  ghost.style.width = '130px';
+  ghost.style.height = '42px';
+}
+
+function onEscCancel(e) {
+  if (e.key === 'Escape') cancelLessonPlacement();
+}
+
+function placeLesson(evt, di, ci, si, dayName) {
+  if (typeof evt === 'number') {
+    dayName = si; si = ci; ci = di; di = evt; evt = null;
+  }
+  ci = getEffectivePlacementCi(evt, ci);
+  // For cross-class, ci just needs to be in the crossCiSet
+  const isCrossValid = placingLesson?.type === 'cross' && placingLesson.crossCiSet?.has(ci);
+  if (!placingLesson || (!isCrossValid && placingLesson.ci !== ci)) return;
+
+  const splitPlan = getSplitPlacementPlan(evt, di, ci, si, dayName);
+  if (splitPlan) {
+    splitPlan.segments.forEach(segment => saveLessonSegment(di, ci, segment.si, placingLesson, segment.periods));
+    exitPlacementMode();
+    renderScheduleTable();
+    toast(`Lesson split around ${splitPlan.event?.type || 'timestamp'}`);
+    return;
+  }
+
+  const result = checkConflict(di, ci, si, dayName);
+  if (result.conflict) { toast('Cannot place here — ' + (result.reason || 'conflict')); return; }
+
+  if (placingLesson.type === 'cross') {
+    saveLessonSegment(di, ci, si, placingLesson, placingLesson.periods);
+  } else if (placingLesson.type === 'split') {
+    saveLessonSegment(di, ci, si, placingLesson, placingLesson.periods);
+  } else {
+    saveLessonSegment(di, ci, si, placingLesson, placingLesson.periods);
+  }
+
+  exitPlacementMode();
+  renderScheduleTable();
+  toast('Lesson placed');
+}
+
+function cancelLessonPlacement() {
+  if (editingLesson) {
+    editingLesson = null;
+    document.getElementById('lesson-modal').style.display = 'none';
+    return;
+  }
+  if (placingLesson?._movingKey) {
+    if (placingLesson._movingGroupId) {
+      // Restore all cross-class entries
+      (placingLesson._originalData || []).forEach(({ key, data }) => { if (data) lessonData[key] = data; });
+    } else if (placingLesson._originalData) {
+      lessonData[placingLesson._movingKey] = placingLesson._originalData;
+    }
+  }
+  exitPlacementMode();
+  document.getElementById('lesson-modal').style.display = 'none';
+  renderScheduleTable();
+}
+
+function exitPlacementMode() {
+  placingLesson = null;
+  document.removeEventListener('mousemove', onGhostMove);
+  document.removeEventListener('keydown', onEscCancel);
+  const ghost = document.getElementById('lesson-ghost');
+  if (ghost) { ghost.classList.remove('visible','snapped','conflict'); ghost.style.width=''; ghost.style.height=''; }
+  const banner = document.getElementById('placement-banner');
+  if (banner) banner.style.display = 'none';
+}
+
+function moveLesson(key, ci) {
+  const lesson = lessonData[key];
+  if (!lesson) return;
+
+  if (lesson.type === 'cross') {
+    const groupId = lesson.crossGroupId;
+    const groupKeys = Object.keys(lessonData).filter(k => lessonData[k]?.crossGroupId === groupId);
+    // Save data BEFORE deleting
+    const savedEntries = groupKeys.map(k => ({ key: k, data: { ...lessonData[k] } }));
+    const crossEntries = lesson.crossEntries;
+    const ciSet = new Set(crossEntries.map(e => e.ci));
+    groupKeys.forEach(k => delete lessonData[k]);
+    placingLesson = {
+      type: 'cross', ci: crossEntries[0].ci, crossCiSet: ciSet,
+      crossEntries, periods: lesson.periods,
+      _movingKey: key, _movingGroupId: groupId, _originalData: savedEntries
+    };
+  } else {
+    const saved = { ...lesson };
+    delete lessonData[key];
+    placingLesson = { ...saved, ci, _movingKey: key, _originalData: saved };
+    if (!placingLesson.teachers) placingLesson.teachers = [];
+    if (saved.type === 'split') placingLesson.splits = saved.splits;
+  }
+
+  updateGhostContent({ conflict: false });
+  const ghost = document.getElementById('lesson-ghost');
+  ghost.classList.add('visible');
+  ghost.style.left = '-9999px'; ghost.style.top = '-9999px';
+  document.addEventListener('mousemove', onGhostMove);
+  document.addEventListener('keydown', onEscCancel);
+
+  let banner = document.getElementById('placement-banner');
+  if (!banner) {
+    banner = document.createElement('div'); banner.id = 'placement-banner';
+    banner.style.cssText = 'position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--navy);color:white;padding:0.625rem 1.25rem;border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);font-size:0.82rem;font-weight:500;z-index:9997;display:flex;align-items:center;gap:1rem;border:1px solid var(--gold);white-space:nowrap;';
+    document.body.appendChild(banner);
+  }
+  const isCross = lesson.type === 'cross';
+  const subjectLabel = isCross
+    ? lesson.crossEntries?.map(e => e.subject).join(' / ')
+    : lesson.type === 'split' ? lesson.splits?.map(s => s.subject).join(' / ') : lesson.subject || 'lesson';
+  banner.innerHTML = `<span>Moving <strong style="color:var(--gold-light)">${subjectLabel}</strong>${isCross ? ' · click any class cell' : ''} to drop · <kbd style="background:rgba(255,255,255,0.15);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:0.8rem;">Esc</kbd> to cancel</span>
+    <button onclick="cancelLessonPlacement()" style="background:rgba(255,255,255,0.15);border:none;border-radius:4px;color:white;padding:0.2rem 0.65rem;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.8rem;">Cancel</button>`;
+  banner.style.display = 'flex';
+  renderScheduleTable();
+}
+
+function removeCrossLesson(groupId, di, si) {
+  Object.keys(lessonData).forEach(key => {
+    const l = lessonData[key];
+    if (l && l.crossGroupId === groupId) delete lessonData[key];
+  });
+  renderScheduleTable();
+  toast('Cross-class lesson removed');
+}
+
+function removeLesson(key) {
+  delete lessonData[key];
+  renderScheduleTable();
+}
+
+function toggleSection(id) {
+  const body = document.getElementById(id + '-body');
+  const arrow = document.getElementById(id + '-arrow');
+  if (!body) return;
+  const open = body.style.display !== 'none';
+  body.style.display = open ? 'none' : 'block';
+  if (arrow) arrow.style.transform = open ? '' : 'rotate(90deg)';
+}
+
+function onEvTypeChange(sel) {
+  const customInput = document.getElementById('ev-type-custom');
+  if (sel.value === '__custom__') {
+    customInput.style.display = 'block';
+    customInput.focus();
+  } else {
+    customInput.style.display = 'none';
+  }
+}
+
+// ===== SPECIAL EVENTS PANEL =====
+const GRADE_GROUPS = [
+  { label: 'JH 1', prefix: 'JH 1' },
+  { label: 'JH 2', prefix: 'JH 2' },
+  { label: 'JH 3', prefix: 'JH 3' },
+  { label: 'SH 1', prefix: 'SH 1' },
+  { label: 'SH 2', prefix: 'SH 2' },
+  { label: 'SH 3', prefix: 'SH 3' },
+];
+
+function populateEvPanel() {
+  // Build class dropdown grouped by grade
+  const clsPanel = document.getElementById('ev-cls-panel');
+  if (clsPanel) {
+    let html = `<label class="ms-option ms-all"><input type="checkbox" id="ev-cls-all" onchange="evToggleAll('cls',this)"> <strong>All classes</strong></label>`;
+    GRADE_GROUPS.forEach(grp => {
+      const grpClasses = DB.classes.filter(c => c.startsWith(grp.prefix));
+      if (!grpClasses.length) return;
+      html += `<div style="padding:0.35rem 0.5rem 0.15rem;font-size:0.65rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.08em;border-top:1px solid var(--border-soft);margin-top:0.2rem;">${grp.label}</div>`;
+      grpClasses.forEach(cls => {
+        html += `<label class="ms-option"><input type="checkbox" value="${cls}" data-evgroup="cls" onchange="evSyncAll('cls');evUpdateLabel('cls')"> ${cls}</label>`;
+      });
+    });
+    clsPanel.innerHTML = html;
+  }
+  // Init teacher rows with one empty row
+  const rowsEl = document.getElementById('ev-teacher-rows');
+  if (rowsEl) { rowsEl.innerHTML = ''; evTeacherRowCount = 0; addEvTeacherRow(); }
+}
+
+function toggleEvDrop(e, type) {
+  if (e && e.stopPropagation) e.stopPropagation();
+  const panel = document.getElementById(`ev-${type}-panel`);
+  const btn = document.getElementById(`ev-${type}-btn`);
+  if (!panel) return;
+  const isOpen = panel.classList.contains('open');
+  ['days','cls'].forEach(t => {
+    document.getElementById(`ev-${t}-panel`)?.classList.remove('open');
+    document.getElementById(`ev-${t}-btn`)?.classList.remove('open');
+  });
+  if (!isOpen) { panel.classList.add('open'); btn.classList.add('open'); }
+}
+
+function evToggleAll(type, cb) {
+  document.querySelectorAll(`[data-evgroup="${type}"]`).forEach(c => c.checked = cb.checked);
+  evUpdateLabel(type);
+}
+function evSyncAll(type) {
+  const items = [...document.querySelectorAll(`[data-evgroup="${type}"]`)];
+  const allCb = document.getElementById(`ev-${type}-all`);
+  if (!allCb) return;
+  const allChecked = items.every(c => c.checked);
+  const noneChecked = items.every(c => !c.checked);
+  allCb.checked = allChecked;
+  allCb.indeterminate = !allChecked && !noneChecked;
+}
+function evUpdateLabel(type) {
+  const checks = [...document.querySelectorAll(`[data-evgroup="${type}"]:checked`)];
+  const textEl = document.getElementById(`ev-${type}-text`);
+  if (!textEl) return;
+  const total = document.querySelectorAll(`[data-evgroup="${type}"]`).length;
+  if (checks.length === 0) {
+    textEl.textContent = type === 'days' ? 'Select days…' : 'Select classes…';
+  } else if (checks.length === total) {
+    textEl.textContent = type === 'days' ? 'All days (Mon–Fri)' : 'All classes';
+  } else {
+    const names = checks.map(c => c.value);
+    textEl.textContent = names.slice(0,2).join(', ') + (names.length > 2 ? ` +${names.length-2} more` : '');
+  }
+}
+
+function getSelectedDays() {
+  return [...document.querySelectorAll('[data-evgroup="days"]:checked')].map(c => c.value);
+}
+function getSelectedClasses() {
+  return [...document.querySelectorAll('[data-evgroup="cls"]:checked')].map(c => c.value);
+}
+
+let evTeacherRowCount = 0;
+
+function addEvTeacherRow() {
+  evTeacherRowCount++;
+  const n = evTeacherRowCount;
+  const rowsEl = document.getElementById('ev-teacher-rows');
+  if (!rowsEl) return;
+  const teacherOpts = ['—', ...DB.teachers].map(t => `<option value="${t}">${t}</option>`).join('');
+  const roleOpts = ['— (no role)', ...DB.roles].map(r => `<option value="${r}">${r}</option>`).join('');
+  const row = document.createElement('div');
+  row.id = `ev-tr-${n}`;
+  row.style.cssText = 'display:flex;gap:0.35rem;align-items:center;';
+  row.innerHTML = `
+    <select id="ev-tr-teacher-${n}" class="ev-select" style="flex:1;min-width:100px;font-size:0.8rem;padding:0.35rem 0.5rem;">${teacherOpts}</select>
+    <select id="ev-tr-role-${n}" class="ev-select" style="flex:1;min-width:100px;font-size:0.8rem;padding:0.35rem 0.5rem;">${roleOpts}</select>
+    ${n > 1 ? `<button onclick="document.getElementById('ev-tr-${n}').remove()" style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:0.75rem;padding:2px 4px;" title="Remove">✕</button>` : '<span style="width:20px;"></span>'}`;
+  rowsEl.appendChild(row);
+}
+
+function getEvTeacherAssignments() {
+  const rows = document.querySelectorAll('#ev-teacher-rows [id^="ev-tr-"]:not([id*="teacher"]):not([id*="role"])');
+  const assignments = [];
+  document.querySelectorAll('#ev-teacher-rows > div[id^="ev-tr-"]').forEach(row => {
+    const n = row.id.replace('ev-tr-','');
+    const teacher = document.getElementById(`ev-tr-teacher-${n}`)?.value || '—';
+    const role = document.getElementById(`ev-tr-role-${n}`)?.value || '— (no role)';
+    if (teacher && teacher !== '—') assignments.push({ teacher, role });
+  });
+  return assignments;
+}
+
+function addSpecialEvent() {
+  const sel = document.getElementById('ev-type');
+  let type = sel.value === '__custom__'
+    ? (document.getElementById('ev-type-custom').value.trim())
+    : sel.value;
+  if (!type) { toast('Enter a custom event name'); return; }
+
+  const days = getSelectedDays();
+  const classes = getSelectedClasses();
+  const start = document.getElementById('ev-start').value;
+  const end = document.getElementById('ev-end').value;
+  const assignments = getEvTeacherAssignments();
+
+  if (!days.length) { toast('Select at least one day'); return; }
+  if (!classes.length) { toast('Select at least one class'); return; }
+  if (!start || !end || timeToMin(end) <= timeToMin(start)) { toast('Check start/end time'); return; }
+
+  // Keep legacy teacher field as first assignment's teacher for backwards compat
+  const teacher = assignments.length ? assignments[0].teacher : '—';
+  specialEvents.push({ id: Date.now(), type, days, classes, start: timeToMin(start), end: timeToMin(end), teacher, assignments });
+  renderEventsList();
+  renderScheduleTable();
+  toast(`"${type}" added`);
+}
+
+function removeSpecialEvent(id) {
+  specialEvents = specialEvents.filter(e => e.id !== id);
+  renderEventsList();
+  renderScheduleTable();
+  toast('Event removed');
+}
+
+const EVENT_COLORS = {
+  'Flag Ceremony':     '#111111',
+  'Morning Assembly':  '#2A2A2A',
+  'Form Teacher Time': '#3A3A3A',
+  'Recess':            '#555555',
+  'Lunch':             '#444444',
+  'Dismissal':         '#666666',
+};
+
+function renderEventsList() {
+  const list = document.getElementById('events-list');
+  if (!specialEvents.length) {
+    list.innerHTML = '<div class="empty-state" style="padding:0.5rem 0;font-size:0.8rem;">No timestamps added yet.</div>';
+    return;
+  }
+  list.innerHTML = specialEvents.map(ev => {
+    const assignments = ev.assignments || (ev.teacher && ev.teacher !== '—' ? [{ teacher: ev.teacher, role: '— (no role)' }] : []);
+    const assignHtml = assignments.length
+      ? assignments.map(a => `<span style="background:var(--navy);color:white;font-size:0.68rem;padding:0.1rem 0.45rem;border-radius:20px;white-space:nowrap;">${a.teacher}${a.role && a.role !== '— (no role)' ? ` · ${a.role}` : ''}</span>`).join('')
+      : '';
+    return `<div style="display:flex;align-items:flex-start;gap:0.625rem;background:var(--bg-soft);border:1px solid var(--border-soft);border-radius:var(--radius);padding:0.4rem 0.875rem;font-size:0.775rem;flex-wrap:wrap;">
+      <span style="width:8px;height:8px;border-radius:50%;background:${EVENT_COLORS[ev.type]||'var(--navy)'};flex-shrink:0;margin-top:3px;"></span>
+      <strong style="color:var(--navy);min-width:120px;">${ev.type}</strong>
+      <span style="color:var(--gold);font-weight:600;">${minToTime(ev.start)} – ${minToTime(ev.end)}</span>
+      <span style="color:var(--text-muted);">${ev.days.length === 5 ? 'Mon–Fri' : ev.days.map(d=>d.slice(0,3)).join(', ')}</span>
+      <span style="color:var(--text-secondary);">${ev.classes.length === DB.classes.length ? 'All classes' : ev.classes.slice(0,3).join(', ')+(ev.classes.length>3?` +${ev.classes.length-3}`:'')}</span>
+      ${assignHtml ? `<div style="display:flex;flex-wrap:wrap;gap:0.25rem;flex:1;">${assignHtml}</div>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="removeSpecialEvent(${ev.id})" style="padding:0.2rem 0.5rem;font-size:0.7rem;">✕</button>
+    </div>`;
+  }).join('');
+}
+
+// ===== PRINT =====
+function printSchedule() {
+  const slots = getSlots();
+  if (!slots.length) { toast('No schedule to print — set time range first'); return; }
+  const appName = document.getElementById('header-appname')?.textContent || 'Schedule';
+  const visibleDays = DAYS.map((d,i) => ({ name: d, idx: i })).filter(d => activeFilters.days.has(d.name));
+  const allClasses = DB.classes;
+  const visibleClasses = allClasses.map((c,i) => ({ name: c, idx: i })).filter(c => activeFilters.classes.has(c.name));
+  if (!visibleDays.length || !visibleClasses.length) { toast('Nothing visible to print'); return; }
+
+  const pMin = getPeriodMin();
+  const interval = parseInt(document.getElementById('sched-interval')?.value) || 15;
+  const COLORS = { 'Flag Ceremony':'#3D5188','Morning Assembly':'#4A6FA5','Form Teacher Time':'#3A7D5A','Recess':'#8B6914','Lunch':'#8B4513','Dismissal':'#7B3F3F' };
+  const consumed = {};
+
+  let t = '<table><thead>';
+  t += `<tr><th class="th-time" rowspan="2">Time</th>`;
+  visibleDays.forEach(day => {
+    t += `<th class="th-day" colspan="${visibleClasses.length}">${day.name}</th>`;
+  });
+  t += '</tr><tr>';
+  visibleDays.forEach(() => {
+    visibleClasses.forEach((cls, vci) => {
+      t += `<th class="th-cls${vci===0?' day-first':''}">${cls.name}</th>`;
+    });
+  });
+  t += '</tr></thead><tbody>';
+
+  slots.forEach((slot, si) => {
+    t += '<tr>';
+    t += `<td class="td-time">${minToTime(slot.from)}<br><span style="opacity:.55;font-size:6px;">${minToTime(slot.to)}</span></td>`;
+    visibleDays.forEach(day => {
+      let vci = 0;
+      while (vci < visibleClasses.length) {
+        const cls = visibleClasses[vci];
+        const di = day.idx, ci = cls.idx;
+        const key = `${di}-${ci}-${si}`;
+        const isFirst = vci === 0;
+        const df = isFirst ? ' day-first' : '';
+        if (consumed[key]) { vci++; continue; }
+
+        // Timestamp
+        const ev = getEventForCell(day.name, cls.name, slot);
+        if (ev) {
+          const rs = eventRowspan(ev, slots, si);
+          for (let r = 1; r < rs; r++) consumed[`${di}-${ci}-${si+r}`] = true;
+          let cs = 1;
+          for (let nc = vci+1; nc < visibleClasses.length; nc++) {
+            const ne = getEventForCell(day.name, visibleClasses[nc].name, slot);
+            if (ne && ne.id === ev.id) { cs++; for (let r=1;r<rs;r++) consumed[`${di}-${visibleClasses[nc].idx}-${si+r}`]=true; }
+            else break;
+          }
+          const bg = COLORS[ev.type] || '#3D5188';
+          const assignments = ev.assignments || (ev.teacher && ev.teacher !== '—' ? [{teacher:ev.teacher,role:''}] : []);
+          const tLines = assignments.map(a => `<div style="font-size:6.5px;color:rgba(255,255,255,.8);">${a.teacher}${a.role&&a.role!=='— (no role)'?' · '+a.role:''}</div>`).join('');
+          t += `<td rowspan="${rs}" colspan="${cs}" class="${df}" style="background:${bg};color:white;padding:3px;vertical-align:middle;">
+            <div style="font-weight:700;font-size:7.5px;text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.95);">${ev.type}</div>${tLines}</td>`;
+          vci += cs; continue;
+        }
+
+        // Lesson
+        const lesson = lessonData[key];
+        if (lesson) {
+          const rs = Math.max(1, Math.round((lesson.periods * pMin) / interval));
+          for (let r=1;r<rs;r++) consumed[`${di}-${ci}-${si+r}`]=true;
+          if (lesson.type === 'cross' && lesson.crossEntries) {
+            const gCis = lesson.crossEntries.map(e => e.ci);
+            let cs = 0;
+            for (let nc=vci; nc<visibleClasses.length; nc++) {
+              if (gCis.includes(visibleClasses[nc].idx)) { cs++; for (let r=1;r<rs;r++) consumed[`${di}-${visibleClasses[nc].idx}-${si+r}`]=true; if(nc!==vci) consumed[`${di}-${visibleClasses[nc].idx}-${si}`]=true; }
+              else break;
+            }
+            const inner = lesson.crossEntries.map(e=>`<div style="font-size:7px;"><strong>${e.subject}</strong><br><span style="opacity:.8;font-size:6.5px;">${(e.teachers||[]).join(', ')}</span></div>`).join('<hr style="border:none;border-top:1px solid rgba(255,255,255,.2);margin:2px 0;">');
+            t += `<td rowspan="${rs}" colspan="${Math.max(1,cs)}" class="${df}" style="background:#2a5a40;color:white;padding:3px;vertical-align:middle;font-size:7px;">
+              <div style="font-size:6px;opacity:.7;text-transform:uppercase;font-weight:700;margin-bottom:2px;">Cross-class</div>${inner}
+              <div style="font-size:6px;opacity:.5;margin-top:2px;">${lesson.periods}p</div></td>`;
+            vci += Math.max(1,cs); continue;
+          }
+          if (lesson.type === 'split') {
+            const labels='ABCDEFGH';
+            const inner = (lesson.splits||[]).map((g,gi)=>`<div style="display:flex;gap:2px;margin-bottom:2px;"><span style="background:rgba(255,255,255,.2);border-radius:2px;padding:0 3px;font-size:6px;font-weight:800;">${labels[gi]}</span><div><strong style="font-size:7px;">${g.subject}</strong><br><span style="font-size:6.5px;opacity:.8;">${(g.teachers||[]).join(', ')}</span></div></div>`).join('');
+            t += `<td rowspan="${rs}" class="${df}" style="background:#4a3070;color:white;padding:3px;vertical-align:middle;">${inner}<div style="font-size:6px;opacity:.5;margin-top:2px;">${lesson.periods}p</div></td>`;
+            vci++; continue;
+          }
+          const tLine = (lesson.teachers||[]).join(', ') || lesson.teacher || '';
+          t += `<td rowspan="${rs}" class="${df}" style="background:#3D5188;color:white;padding:3px;vertical-align:middle;">
+            <div style="font-weight:700;font-size:7.5px;">${lesson.subject||''}</div>
+            ${tLine?`<div style="font-size:6.5px;opacity:.8;">${tLine}</div>`:''}
+            <div style="font-size:6px;opacity:.5;margin-top:2px;">${lesson.periods}p</div></td>`;
+          vci++; continue;
+        }
+
+        t += `<td class="${df}"></td>`;
+        vci++;
+      }
+    });
+    t += '</tr>';
+  });
+  t += '</tbody></table>';
+
+  const css = `
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:Arial,Helvetica,sans-serif;background:#fff;padding:8mm;color:#1a2a4a;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+    h1{font-size:15px;font-weight:700;color:#2C3E6B;margin-bottom:2px;}
+    .meta{font-size:8.5px;color:#999;margin-bottom:8px;}
+    table{border-collapse:collapse;width:100%;table-layout:fixed;}
+    th{padding:4px 3px;border:1px solid #1a2a4a;text-align:center;vertical-align:middle;font-size:7.5px;}
+    .th-time{background:#2C3E6B;color:#fff;min-width:60px;width:60px;font-size:7px;}
+    .th-day{background:#3D5188;color:#DDB571;font-size:8px;text-transform:uppercase;letter-spacing:.05em;border-left:2px solid #C4944A;}
+    .th-cls{background:#2C3E6B;color:#fff;font-size:6.5px;font-weight:600;}
+    .th-cls.day-first{border-left:2px solid #C4944A;}
+    td{border:1px solid #ddd;padding:2px 3px;text-align:center;vertical-align:middle;font-size:7.5px;word-break:break-word;}
+    .td-time{background:#2C3E6B;color:#fff;font-weight:700;font-size:7px;white-space:nowrap;width:60px;min-width:60px;}
+    .day-first{border-left:2px solid #C4944A;}
+    tr:nth-child(even) td:not(.td-time){background:#f0f2f6;}
+    @page{size:A3 landscape;margin:8mm;}
+    @media print{body{padding:0;}}
+  `;
+
+  const pw = window.open('','_blank');
+  if (!pw) { toast('Allow pop-ups and try again'); return; }
+  pw.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${appName} — Schedule</title><style>${css}</style></head><body>
+    <h1>${appName} — Schedule</h1>
+    <div class="meta">Printed ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})}</div>
+    ${t}
+    <script>window.addEventListener('load',()=>setTimeout(()=>window.print(),350));<\/script>
+  </body></html>`);
+  pw.document.close();
+}
+
+
+function buildFilterUI() {
+  const fdpDays = document.getElementById('fdp-days');
+  const fdpClasses = document.getElementById('fdp-classes');
+  const fdpTeachers = document.getElementById('fdp-teachers');
+  if (!fdpDays) return;
+
+  fdpDays.innerHTML =
+    `<label class="ms-option ms-all"><input type="checkbox" data-all="days" onchange="toggleAll('days',this)"> <strong>All days</strong></label>` +
+    DAYS.map(d => `<label class="ms-option"><input type="checkbox" value="${d}" data-group="days" onchange="syncAllCheckbox('days');updateFilterLabel('days')"> ${d}</label>`).join('');
+
+  fdpClasses.innerHTML =
+    `<label class="ms-option ms-all"><input type="checkbox" data-all="classes" onchange="toggleAll('classes',this)"> <strong>All classes</strong></label>` +
+    DB.classes.map(c => `<label class="ms-option"><input type="checkbox" value="${c}" data-group="classes" onchange="syncAllCheckbox('classes');updateFilterLabel('classes')"> ${c}</label>`).join('');
+
+  fdpTeachers.innerHTML =
+    `<label class="ms-option ms-all"><input type="checkbox" data-all="teachers" onchange="toggleAll('teachers',this)"> <strong>All teachers</strong></label>` +
+    ['— (unassigned)', ...DB.teachers].map(t => `<label class="ms-option"><input type="checkbox" value="${t}" data-group="teachers" onchange="syncAllCheckbox('teachers');updateFilterLabel('teachers')"> ${t}</label>`).join('');
+
+  updateFilterLabel('days');
+  updateFilterLabel('classes');
+  updateFilterLabel('teachers');
+}
+
+function toggleAll(type, allCb) {
+  document.querySelectorAll(`[data-group="${type}"]`).forEach(c => c.checked = allCb.checked);
+  updateFilterLabel(type);
+}
+function syncAllCheckbox(type) {
+  const items = [...document.querySelectorAll(`[data-group="${type}"]`)];
+  const allCb = document.querySelector(`[data-all="${type}"]`);
+  if (!allCb) return;
+  allCb.checked = items.every(c => c.checked);
+  allCb.indeterminate = !items.every(c => c.checked) && items.some(c => c.checked);
+}
+function updateFilterLabel(type) {
+  const checks = [...document.querySelectorAll(`[data-group="${type}"]`)];
+  if (!checks.length) return;
+  const checked = checks.filter(c => c.checked);
+  const textEl = document.getElementById(`fdb-${type}-text`);
+  if (!textEl) return;
+  if (checked.length === 0 || checked.length === checks.length)
+    textEl.textContent = type === 'days' ? 'All days' : type === 'classes' ? 'All classes' : 'All teachers';
+  else
+    textEl.textContent = checked.slice(0,2).map(c=>c.value).join(', ') + (checked.length>2 ? ` +${checked.length-2}` : '');
+}
+function getChecked(type) {
+  return [...document.querySelectorAll(`[data-group="${type}"]:checked`)].map(c => c.value);
+}
+function applyFilters() {
+  const days = getChecked('days');
+  const classes = getChecked('classes');
+  const teachers = getChecked('teachers');
+  activeFilters.days = days.length ? new Set(days) : new Set(DAYS);
+  activeFilters.classes = classes.length ? new Set(classes) : new Set(DB.classes);
+  activeFilters.teachers = teachers.length ? new Set(teachers) : new Set(['— (unassigned)', ...DB.teachers]);
+  document.querySelectorAll('.filter-dropdown-panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.filter-dropdown-btn').forEach(b => b.classList.remove('open'));
+  renderScheduleTable();
+}
+function clearFilters() {
+  document.querySelectorAll('.filter-dropdown-panel input[type="checkbox"]').forEach(c => c.checked = false);
+  updateFilterLabel('days'); updateFilterLabel('classes'); updateFilterLabel('teachers');
+  activeFilters = { days: new Set(DAYS), classes: new Set(DB.classes), teachers: new Set(['— (unassigned)', ...DB.teachers]) };
+  renderScheduleTable();
+}
+function toggleFilterDropdown(type) {
+  const panel = document.getElementById('fdp-' + type);
+  const btn = document.getElementById('fdb-' + type);
+  const isOpen = panel.classList.contains('open');
+  document.querySelectorAll('.filter-dropdown-panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.filter-dropdown-btn').forEach(b => b.classList.remove('open'));
+  if (!isOpen) { panel.classList.add('open'); btn.classList.add('open'); }
+}
+document.addEventListener('click', e => {
+  // Close filter dropdowns
+  if (!e.target.closest('.filter-group')) {
+    document.querySelectorAll('.filter-dropdown-panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.filter-dropdown-btn').forEach(b => b.classList.remove('open'));
+  }
+  // Close ev dropdowns
+  if (!e.target.closest('#ev-days-wrap') && !e.target.closest('#ev-cls-wrap')) {
+    document.getElementById('ev-days-panel')?.classList.remove('open');
+    document.getElementById('ev-days-btn')?.classList.remove('open');
+    document.getElementById('ev-cls-panel')?.classList.remove('open');
+    document.getElementById('ev-cls-btn')?.classList.remove('open');
+  }
+});
+
+function buildSchedule() {
+  const nextSlots = getSlots();
+  rekeyLessonsForSlots(currentScheduleSlots, nextSlots);
+  currentScheduleSlots = nextSlots;
+  buildFilterUI();
+  populateEvPanel();
+  activeFilters = { days: new Set(DAYS), classes: new Set(DB.classes), teachers: new Set(['— (unassigned)', ...DB.teachers]) };
+  renderScheduleTable();
+}
+
+function findSlotIndexByTime(slots, startMin) {
+  const exact = slots.findIndex(slot => slot.from === startMin);
+  if (exact >= 0) return exact;
+  return slots.findIndex(slot => slot.from <= startMin && startMin < slot.to);
+}
+
+function rekeyLessonsForSlots(oldSlots, newSlots) {
+  if (!oldSlots.length || !newSlots.length) return;
+  const nextLessonData = {};
+  Object.entries(lessonData).forEach(([key, lesson]) => {
+    const [di, ci, si] = key.split('-').map(Number);
+    const oldStart = lesson.startMin ?? oldSlots[si]?.from;
+    if (oldStart == null) {
+      nextLessonData[key] = lesson;
+      return;
+    }
+    const newSi = findSlotIndexByTime(newSlots, oldStart);
+    if (newSi < 0) {
+      nextLessonData[key] = { ...lesson, startMin: oldStart };
+      return;
+    }
+    nextLessonData[`${di}-${ci}-${newSi}`] = { ...lesson, startMin: oldStart };
+  });
+  lessonData = nextLessonData;
+}
+
+function getSlots() {
+  const start = document.getElementById('sched-start').value || '07:00';
+  const end = document.getElementById('sched-end').value || '16:00';
+  const interval = parseInt(document.getElementById('sched-interval').value) || 15;
+  const startMin = timeToMin(start), endMin = timeToMin(end);
+  if (endMin <= startMin || interval < 1) return [];
+  const slots = [];
+  for (let t = startMin; t < endMin; t += interval) slots.push({ from: t, to: Math.min(t + interval, endMin) });
+  return slots;
+}
+
+function cellKey(di, ci, si) { return `${di}-${ci}-${si}`; }
+
+// Find special event covering a given day name, class name, and slot
+function getEventForCell(dayName, className, slot) {
+  return specialEvents.find(ev =>
+    ev.days.includes(dayName) &&
+    ev.classes.includes(className) &&
+    ev.start < slot.to && ev.end > slot.from
+  ) || null;
+}
+
+// How many consecutive slots does an event cover starting at slotIndex?
+function eventRowspan(ev, slots, startSi) {
+  let count = 0;
+  for (let i = startSi; i < slots.length; i++) {
+    if (ev.start < slots[i].to && ev.end > slots[i].from) count++;
+    else if (slots[i].from >= ev.end) break;
+  }
+  return count || 1;
+}
+
+function renderScheduleTable() {
+  const slots = getSlots();
+  if (!slots.length) return;
+  const allClasses = DB.classes;
+
+  const visibleDays = DAYS.map((d,i) => ({ name: d, idx: i })).filter(d => activeFilters.days.has(d.name));
+  const visibleClasses = allClasses.map((c,i) => ({ name: c, idx: i })).filter(c => activeFilters.classes.has(c.name));
+
+  if (!visibleDays.length || !visibleClasses.length) {
+    document.getElementById('schedule-table').innerHTML = '<tr><td style="padding:2rem;text-align:center;color:var(--text-muted)">No days or classes match the current filter.</td></tr>';
+    return;
+  }
+
+  const consumed = {};
+  const table = document.getElementById('schedule-table');
+  let html = '<thead>';
+  html += `<tr><th class="time-header" rowspan="2" onclick="openLessonModal()" title="Add lesson" style="cursor:pointer;">
+    <div style="font-size:1.1rem;color:var(--gold-light);line-height:1;">+</div>
+    <div style="font-size:0.58rem;color:rgba(255,255,255,0.4);margin-top:2px;">Add</div>
+  </th>`;
+  visibleDays.forEach(day => {
+    html += `<th class="day-header day-span" colspan="${visibleClasses.length}" style="border-left:3px solid var(--gold)!important;">${day.name}</th>`;
+  });
+  html += '</tr><tr>';
+  visibleDays.forEach(day => {
+    visibleClasses.forEach((cls, vci) => {
+      html += `<th style="font-size:0.65rem;min-width:110px;${vci===0?'border-left:3px solid var(--gold)!important;':''}">${cls.name}</th>`;
+    });
+  });
+  html += '</tr></thead><tbody>';
+
+  slots.forEach((slot, si) => {
+    html += '<tr>';
+    html += `<td class="time-cell"><div class="time-range-display"><span class="time-from">${minToTime(slot.from)}</span><span class="time-sep">–</span><span class="time-to">${minToTime(slot.to)}</span></div></td>`;
+
+    visibleDays.forEach(day => {
+      let vci = 0;
+      while (vci < visibleClasses.length) {
+        const cls = visibleClasses[vci];
+        const di = day.idx, ci = cls.idx;
+        const isFirst = vci === 0;
+        const borderStyle = isFirst ? 'border-left:3px solid var(--gold)!important;' : '';
+        const key = `${di}-${ci}-${si}`;
+
+        if (consumed[key]) { vci++; continue; }
+
+        // Special event block
+        const ev = getEventForCell(day.name, cls.name, slot);
+        if (ev) {
+          const rs = eventRowspan(ev, slots, si);
+          for (let r = 1; r < rs; r++) consumed[`${di}-${ci}-${si+r}`] = true;
+          let cs = 1;
+          for (let nc = vci + 1; nc < visibleClasses.length; nc++) {
+            const nextEv = getEventForCell(day.name, visibleClasses[nc].name, slot);
+            if (nextEv && nextEv.id === ev.id) { cs++; for (let r=1;r<rs;r++) consumed[`${di}-${visibleClasses[nc].idx}-${si+r}`]=true; }
+            else break;
+          }
+          const bgColor = EVENT_COLORS[ev.type] || 'var(--navy)';
+          const assignments = ev.assignments || (ev.teacher && ev.teacher !== '—' ? [{ teacher: ev.teacher, role: '' }] : []);
+          const teacherLines = assignments.map(a =>
+            `<div class="merged-teacher">${a.teacher}${a.role && a.role !== '— (no role)' ? ` · ${a.role}` : ''}</div>`
+          ).join('');
+          html += `<td class="merged-cell" rowspan="${rs}" colspan="${cs}" style="${borderStyle}background:${bgColor}!important;"
+            onmouseenter="onCellHover(event,${di},${ci},${si},'${day.name}')"
+            onclick="placeLesson(event,${di},${ci},${si},'${day.name}')"
+            onmouseleave="onCellLeave()">
+            <span class="merged-label">${ev.type}</span>${teacherLines}</td>`;
+          vci += cs; continue;
+        }
+
+        // Lesson bubble
+        const lesson = lessonData[key];
+        if (lesson) {
+          const interval = parseInt(document.getElementById('sched-interval').value) || 15;
+          const rs = Math.max(1, Math.round(lesson.periods * getPeriodMin() / interval));
+          for (let r = 1; r < rs; r++) consumed[`${di}-${ci}-${si+r}`] = true;
+
+          if (lesson.type === 'cross' && lesson.crossEntries) {
+            // Find how many consecutive visible classes in this day are part of this cross group
+            const groupId = lesson.crossGroupId;
+            const groupCis = lesson.crossEntries.map(e => e.ci);
+            let cs = 0;
+            for (let nc = vci; nc < visibleClasses.length; nc++) {
+              if (groupCis.includes(visibleClasses[nc].idx)) {
+                cs++;
+                for (let r = 1; r < rs; r++) consumed[`${di}-${visibleClasses[nc].idx}-${si+r}`] = true;
+                if (nc !== vci) consumed[`${di}-${visibleClasses[nc].idx}-${si}`] = true;
+              } else break;
+            }
+            cs = Math.max(1, cs);
+            // Build inner content showing each class's subject+teachers
+            const innerHtml = lesson.crossEntries.map(e =>
+              `<div style="flex:1;min-width:0;border-right:1px solid rgba(255,255,255,0.15);padding:0 4px;last-child{border:none}">
+                <div class="bubble-subject" style="font-size:0.6rem;">${e.subject}</div>
+                <div class="bubble-teacher">${e.teachers.join(', ')}</div>
+              </div>`
+            ).join('');
+            html += `<td class="lesson-cell" rowspan="${rs}" colspan="${cs}" style="${borderStyle}"
+              onmouseenter="onCellHover(event,${di},${ci},${si},'${day.name}')"
+              onmouseleave="onCellLeave()">
+              <div class="lesson-bubble lesson-cross" onclick="openEditLesson('${key}',${ci})">
+                <div class="bubble-cross-tag">Cross-class</div>
+                <div style="display:flex;gap:2px;flex:1;">${innerHtml}</div>
+                <div class="bubble-periods">${lesson.periods}p · ${lesson.periods * getPeriodMin()}min</div>
+                <button class="bubble-remove" onclick="event.stopPropagation();removeCrossLesson('${groupId}',${di},${si})">✕</button>
+                <button class="bubble-move" onclick="event.stopPropagation();moveLesson('${key}',${ci})" title="Move">⇅</button>
+              </div>
+            </td>`;
+            vci += cs; continue;
+          }
+
+          if (lesson.type === 'split') {
+            const labels = 'ABCDEFGHIJ';
+            const groupsHtml = lesson.splits.map((g, gi) => `
+              ${gi > 0 ? '<div class="bubble-split-divider"></div>' : ''}
+              <div class="bubble-split-row">
+                <div class="bubble-split-label">${labels[gi] || gi+1}</div>
+                <div style="flex:1;min-width:0;">
+                  <div class="bubble-subject">${g.subject}</div>
+                  <div class="bubble-teacher">${g.teachers.join(', ')}</div>
+                </div>
+              </div>`).join('');
+            html += `<td class="lesson-cell" rowspan="${rs}" style="${borderStyle}"
+              onmouseenter="onCellHover(event,${di},${ci},${si},'${day.name}')"
+              onmouseleave="onCellLeave()">
+              <div class="lesson-bubble lesson-split" onclick="openEditLesson('${key}',${ci})">
+                ${groupsHtml}
+                <div class="bubble-periods">${lesson.periods}p · ${lesson.periods * getPeriodMin()}min</div>
+                <button class="bubble-remove" onclick="event.stopPropagation();removeLesson('${key}')">✕</button>
+                <button class="bubble-move" onclick="event.stopPropagation();moveLesson('${key}',${ci})" title="Move">⇅</button>
+              </div>
+            </td>`;
+            vci++; continue;
+          }
+
+          // Normal lesson
+          const teacherLine = lesson.teachers?.length ? lesson.teachers.join(', ') : (lesson.teacher && lesson.teacher !== '—' ? lesson.teacher : '');
+          html += `<td class="lesson-cell" rowspan="${rs}" style="${borderStyle}"
+            onmouseenter="onCellHover(event,${di},${ci},${si},'${day.name}')"
+            onmouseleave="onCellLeave()">
+            <div class="lesson-bubble" onclick="openEditLesson('${key}',${ci})">
+              <div class="bubble-subject">${lesson.subject}</div>
+              ${teacherLine ? `<div class="bubble-teacher">${teacherLine}</div>` : ''}
+              <div class="bubble-periods">${lesson.periods}p · ${lesson.periods * getPeriodMin()}min</div>
+              <button class="bubble-remove" onclick="event.stopPropagation();removeLesson('${key}')">✕</button>
+              <button class="bubble-move" onclick="event.stopPropagation();moveLesson('${key}',${ci})" title="Move">⇅</button>
+            </div>
+          </td>`;
+          vci++; continue;
+        }
+
+        // Empty cell — in placement mode show hover interactivity for all cells
+        if (placingLesson) {
+          const isCross = placingLesson.type === 'cross';
+          const isPlaceable = isCross ? (placingLesson.crossCiSet?.has(ci) ?? false) : (placingLesson.ci === ci);
+          const cellClass = isPlaceable ? 'lesson-cell placeable' : 'lesson-cell';
+          const clickHandler = isPlaceable ? `onclick="placeLesson(event,${di},${ci},${si},'${day.name}')"` : '';
+          html += `<td class="${cellClass}" style="${borderStyle}" ${clickHandler}
+            onmouseenter="onCellHover(event,${di},${ci},${si},'${day.name}')"
+            onmouseleave="onCellLeave()">
+          </td>`;
+        } else {
+          html += `<td class="lesson-cell" style="${borderStyle}"></td>`;
+        }
+        vci++;
+      }
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function saveCell(key, val) {
+  if (val === '—') delete scheduleData[key];
+  else scheduleData[key] = val;
+}
+
+function clearSchedule() {
+  if (!confirm('Clear all schedule data?')) return;
+  scheduleData = {};
+  lessonData = {};
+  specialEvents = [];
+  renderEventsList();
+  buildSchedule();
+  toast('Schedule cleared');
+}
+
+function toggleFilterDropdown(type) {
+  const panel = document.getElementById('fdp-' + type);
+  const btn = document.getElementById('fdb-' + type);
+  const isOpen = panel.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.filter-dropdown-panel').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.filter-dropdown-btn').forEach(b => b.classList.remove('open'));
+  if (!isOpen) { panel.classList.add('open'); btn.classList.add('open'); }
+}
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.filter-group')) {
+    document.querySelectorAll('.filter-dropdown-panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.filter-dropdown-btn').forEach(b => b.classList.remove('open'));
+  }
+});
+
+// ===== TOAST =====
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.getElementById('toasts').appendChild(el);
+  setTimeout(() => el.remove(), 2800);
+}
+
+// ===== SETTINGS =====
+function showSettingsPanel(name, btn) {
+  document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.settings-nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('settings-panel-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ===== BRANDING =====
+let pendingLogoDataUrl = null;
+let currentLogoDataUrl = null;
+let currentAppName = 'EduManager';
+
+function syncBrandingForm() {
+  document.getElementById('brand-name-input').value = currentAppName;
+  const preview = document.getElementById('logo-preview-img');
+  const removeBtn = document.getElementById('remove-logo-btn');
+  pendingLogoDataUrl = currentLogoDataUrl;
+  if (currentLogoDataUrl) {
+    preview.src = currentLogoDataUrl;
+    preview.classList.add('visible');
+    removeBtn.classList.add('visible');
+  } else {
+    preview.src = '';
+    preview.classList.remove('visible');
+    removeBtn.classList.remove('visible');
+  }
+}
+
+function handleLogoUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    pendingLogoDataUrl = ev.target.result;
+    const preview = document.getElementById('logo-preview-img');
+    preview.src = pendingLogoDataUrl;
+    preview.classList.add('visible');
+    document.getElementById('remove-logo-btn').classList.add('visible');
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeLogo() {
+  pendingLogoDataUrl = null;
+  const preview = document.getElementById('logo-preview-img');
+  preview.src = '';
+  preview.classList.remove('visible');
+  document.getElementById('remove-logo-btn').classList.remove('visible');
+}
+
+function applyBranding() {
+  const nameVal = document.getElementById('brand-name-input').value.trim();
+  if (nameVal) {
+    currentAppName = nameVal;
+    const nameEl = document.getElementById('header-appname');
+    nameEl.textContent = nameVal;
+    document.title = nameVal;
+  }
+  currentLogoDataUrl = pendingLogoDataUrl;
+  const logoImg = document.getElementById('header-logo');
+  if (currentLogoDataUrl) {
+    logoImg.src = currentLogoDataUrl;
+    logoImg.classList.add('has-logo');
+  } else {
+    logoImg.src = '';
+    logoImg.classList.remove('has-logo');
+  }
+  toast('Branding saved');
+}
+
+// ===== CALENDAR =====
+let calEvents = {}; // key: "YYYY-MM-DD" -> [{ id, type, title, startTime, endTime, teachers, notes }]
+let calCurrentYear = new Date().getFullYear();
+let calCurrentMonth = new Date().getMonth(); // 0-indexed
+let calOpenDate = null;
+let calEntryType = 'test';
+
+const CAL_DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const CAL_MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'schedule') buildSchedule();
+  if (name === 'settings') syncBrandingForm();
+  if (name === 'database') renderTeachers('');
+  if (name === 'calendar') renderCalendar();
+}
+
+function calGoToday() {
+  calCurrentYear = new Date().getFullYear();
+  calCurrentMonth = new Date().getMonth();
+  renderCalendar();
+}
+function calChangeMonth(dir) {
+  calCurrentMonth += dir;
+  if (calCurrentMonth < 0) { calCurrentMonth = 11; calCurrentYear--; }
+  if (calCurrentMonth > 11) { calCurrentMonth = 0; calCurrentYear++; }
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const label = document.getElementById('cal-month-label');
+  if (!label) return;
+  label.textContent = `${CAL_MONTHS[calCurrentMonth]} ${calCurrentYear}`;
+
+  const grid = document.getElementById('cal-grid');
+  const today = new Date();
+  const todayStr = dateKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+  // Day headers (Sun first)
+  let html = CAL_DAYS.map((d,i) => `<div class="cal-day-header${i===0?' sun-hdr':''}">${d}</div>`).join('');
+
+  // First day of month, padded to Sunday
+  const firstDay = new Date(calCurrentYear, calCurrentMonth, 1).getDay();
+  const daysInMonth = new Date(calCurrentYear, calCurrentMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calCurrentYear, calCurrentMonth, 0).getDate();
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    let day, month, year, otherMonth = false;
+    if (i < firstDay) {
+      day = daysInPrev - firstDay + i + 1;
+      month = calCurrentMonth - 1;
+      year = calCurrentYear;
+      if (month < 0) { month = 11; year--; }
+      otherMonth = true;
+    } else if (i < firstDay + daysInMonth) {
+      day = i - firstDay + 1;
+      month = calCurrentMonth;
+      year = calCurrentYear;
+    } else {
+      day = i - firstDay - daysInMonth + 1;
+      month = calCurrentMonth + 1;
+      year = calCurrentYear;
+      if (month > 11) { month = 0; year++; }
+      otherMonth = true;
+    }
+
+    const key = dateKey(year, month, day);
+    const isSunday = (i % 7 === 0);
+    const isToday = key === todayStr;
+    const dayEvents = calEvents[key] || [];
+
+    const maxShow = 3;
+    const evHtml = dayEvents.slice(0, maxShow).map(ev =>
+      `<div class="cal-entry ${ev.type}" onclick="event.stopPropagation();openCalDay('${key}')">${ev.startTime ? ev.startTime.slice(0,5)+' ' : ''}${ev.title}</div>`
+    ).join('');
+    const moreHtml = dayEvents.length > maxShow ? `<div class="cal-more">+${dayEvents.length - maxShow} more</div>` : '';
+
+    html += `<div class="cal-cell${otherMonth?' other-month':''}${isToday?' today':''}${isSunday?' sunday':''}" onclick="openCalDay('${key}')">
+      <div class="cal-date-num">${day}</div>
+      ${evHtml}${moreHtml}
+    </div>`;
+  }
+
+  grid.innerHTML = html;
+}
+
+function dateKey(y, m, d) {
+  return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+}
+
+function openCalDay(key) {
+  calOpenDate = key;
+  const [y, m, d] = key.split('-').map(Number);
+  const dateObj = new Date(y, m-1, d);
+  const dateStr = dateObj.toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('cal-modal-date').textContent = dateStr;
+
+  // Render existing events
+  renderCalExisting(key);
+
+  // Reset form
+  document.getElementById('cal-title').value = '';
+  document.getElementById('cal-start-time').value = '08:00';
+  document.getElementById('cal-end-time').value = '09:00';
+  document.getElementById('cal-notes').value = '';
+  setCalType('test');
+  buildTeacherPicker('cal-teacher-picker');
+
+  document.getElementById('cal-modal').style.display = 'flex';
+}
+
+function renderCalExisting(key) {
+  const list = document.getElementById('cal-existing-list');
+  const events = calEvents[key] || [];
+  if (!events.length) { list.innerHTML = ''; return; }
+  list.innerHTML = events.map((ev, i) => {
+    const dot = ev.type === 'test' ? '#3D5188' : '#2E7D50';
+    const teachers = ev.teachers?.length ? ev.teachers.join(', ') : '';
+    return `<div class="cal-modal-entry">
+      <div class="cal-modal-entry-dot" style="background:${dot};"></div>
+      <div class="cal-modal-entry-body">
+        <div class="cal-modal-entry-title">${ev.title}</div>
+        <div class="cal-modal-entry-meta">${ev.startTime || ''}${ev.endTime ? ' – ' + ev.endTime : ''}${teachers ? ' · ' + teachers : ''}${ev.notes ? ' · ' + ev.notes : ''}</div>
+      </div>
+      <button class="btn btn-danger btn-sm" style="font-size:0.65rem;padding:0.15rem 0.45rem;" onclick="deleteCalEntry('${key}',${i})">✕</button>
+    </div>`;
+  }).join('');
+}
+
+function setCalType(type) {
+  calEntryType = type;
+  document.getElementById('cal-type-test').classList.toggle('active', type === 'test');
+  document.getElementById('cal-type-event').classList.toggle('active', type === 'event');
+}
+
+function saveCalEntry() {
+  const title = document.getElementById('cal-title').value.trim();
+  if (!title) { toast('Enter a title'); return; }
+  const startTime = document.getElementById('cal-start-time').value;
+  const endTime = document.getElementById('cal-end-time').value;
+  const teachers = getTeachersFromPicker('cal-teacher-picker');
+  const notes = document.getElementById('cal-notes').value.trim();
+
+  if (!calEvents[calOpenDate]) calEvents[calOpenDate] = [];
+  calEvents[calOpenDate].push({ id: Date.now(), type: calEntryType, title, startTime, endTime, teachers, notes });
+  calEvents[calOpenDate].sort((a,b) => (a.startTime||'').localeCompare(b.startTime||''));
+
+  saveAll();
+  renderCalExisting(calOpenDate);
+  renderCalendar();
+  // Reset form for another entry
+  document.getElementById('cal-title').value = '';
+  document.getElementById('cal-notes').value = '';
+  buildTeacherPicker('cal-teacher-picker');
+  toast(`${calEntryType === 'test' ? 'Test' : 'Event'} added`);
+}
+
+function deleteCalEntry(key, idx) {
+  if (!calEvents[key]) return;
+  calEvents[key].splice(idx, 1);
+  if (!calEvents[key].length) delete calEvents[key];
+  saveAll();
+  renderCalExisting(key);
+  renderCalendar();
+}
+
+function closeCal() {
+  document.getElementById('cal-modal').style.display = 'none';
+  calOpenDate = null;
+}
+
+// ===== PERSISTENCE =====
+const SAVE_KEY = 'edumanager_data_v2';
+
+function saveAll() {
+  try {
+    const data = {
+      DB,
+      lessonData,
+      specialEvents,
+      roleAssignments,
+      houseTeachers,
+      teacherRoles,
+      calEvents,
+      branding: { name: currentAppName, logo: currentLogoDataUrl }
+    };
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    // Also save to sessionStorage as backup
+    sessionStorage.setItem(SAVE_KEY, JSON.stringify(data));
+  } catch(e) { /* storage full or unavailable */ }
+}
+
+function loadAll() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY) || sessionStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+
+    if (data.DB) {
+      Object.keys(data.DB).forEach(k => { if (DB[k] && Array.isArray(data.DB[k])) DB[k] = data.DB[k]; });
+    }
+    if (data.lessonData) Object.assign(lessonData, data.lessonData);
+    if (data.specialEvents) specialEvents.push(...data.specialEvents);
+    if (data.roleAssignments) Object.assign(roleAssignments, data.roleAssignments);
+    if (data.houseTeachers) Object.assign(houseTeachers, data.houseTeachers);
+    if (data.teacherRoles) Object.assign(teacherRoles, data.teacherRoles);
+    if (data.calEvents) Object.assign(calEvents, data.calEvents);
+
+    if (data.branding) {
+      if (data.branding.name) {
+        currentAppName = data.branding.name;
+        const nameEl = document.getElementById('header-appname');
+        if (nameEl) nameEl.textContent = currentAppName;
+        document.title = currentAppName;
+      }
+      if (data.branding.logo) {
+        currentLogoDataUrl = data.branding.logo;
+        const logoImg = document.getElementById('header-logo');
+        if (logoImg) { logoImg.src = currentLogoDataUrl; logoImg.classList.add('has-logo'); }
+      }
+    }
+    return true;
+  } catch(e) { return false; }
+}
+
+function exportData() {
+  const data = {
+    DB, lessonData, specialEvents, roleAssignments,
+    houseTeachers, teacherRoles, calEvents,
+    branding: { name: currentAppName, logo: currentLogoDataUrl }
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${currentAppName || 'edumanager'}-data-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('Data exported');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        // Reset existing data
+        Object.keys(lessonData).forEach(k => delete lessonData[k]);
+        specialEvents.length = 0;
+        Object.keys(roleAssignments).forEach(k => delete roleAssignments[k]);
+        Object.keys(houseTeachers).forEach(k => delete houseTeachers[k]);
+        Object.keys(teacherRoles).forEach(k => delete teacherRoles[k]);
+        Object.keys(calEvents).forEach(k => delete calEvents[k]);
+
+        if (data.DB) Object.keys(data.DB).forEach(k => { if (DB[k]) DB[k] = data.DB[k]; });
+        if (data.lessonData) Object.assign(lessonData, data.lessonData);
+        if (data.specialEvents) specialEvents.push(...data.specialEvents);
+        if (data.roleAssignments) Object.assign(roleAssignments, data.roleAssignments);
+        if (data.houseTeachers) Object.assign(houseTeachers, data.houseTeachers);
+        if (data.teacherRoles) Object.assign(teacherRoles, data.teacherRoles);
+        if (data.calEvents) Object.assign(calEvents, data.calEvents);
+        if (data.branding?.name) {
+          currentAppName = data.branding.name;
+          const nameEl = document.getElementById('header-appname');
+          if (nameEl) nameEl.textContent = currentAppName;
+          document.title = currentAppName;
+        }
+        if (data.branding?.logo) {
+          currentLogoDataUrl = data.branding.logo;
+          const logoImg = document.getElementById('header-logo');
+          if (logoImg) { logoImg.src = currentLogoDataUrl; logoImg.classList.add('has-logo'); }
+        }
+        saveAll();
+        renderTeachers(''); renderRoles(); renderHouses();
+        ['subjects','classes'].forEach(t => renderList(t,''));
+        toast('Data imported successfully');
+      } catch(err) { toast('Import failed — invalid file'); }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+// Auto-save on any data-mutating action by patching key functions
+const _origAddItem = addItem;
+window.addItem = function(type) { _origAddItem(type); saveAll(); };
+
+const _origDoDelete = doDelete;
+window.doDelete = function() { _origDoDelete(); saveAll(); };
+
+const _origFinishEdit = finishEdit;
+window.finishEdit = function(type, idx, save) { _origFinishEdit(type, idx, save); if(save) saveAll(); };
+
+const _origPlaceLesson = placeLesson;
+window.placeLesson = function(evt, di, ci, si, dayName) { _origPlaceLesson(evt, di, ci, si, dayName); saveAll(); };
+
+const _origRemoveLesson = removeLesson;
+window.removeLesson = function(key) { _origRemoveLesson(key); saveAll(); };
+
+const _origRemoveCrossLesson = removeCrossLesson;
+window.removeCrossLesson = function(gid, di, si) { _origRemoveCrossLesson(gid, di, si); saveAll(); };
+
+const _origAddSpecialEvent = addSpecialEvent;
+window.addSpecialEvent = function() { _origAddSpecialEvent(); saveAll(); };
+
+const _origRemoveSpecialEvent = removeSpecialEvent;
+window.removeSpecialEvent = function(id) { _origRemoveSpecialEvent(id); saveAll(); };
+
+const _origAddRoleAssignment = addRoleAssignment;
+window.addRoleAssignment = function(role, ridx) { _origAddRoleAssignment(role, ridx); saveAll(); };
+
+const _origRemoveRoleAssignment = removeRoleAssignment;
+window.removeRoleAssignment = function(role, ai, ridx) { _origRemoveRoleAssignment(role, ai, ridx); saveAll(); };
+
+const _origUpdateRolePeriods = updateRolePeriods;
+window.updateRolePeriods = function(role, ai, val) { _origUpdateRolePeriods(role, ai, val); saveAll(); };
+
+const _origAddHouseTeacher = addHouseTeacher;
+window.addHouseTeacher = function(house, hidx) { _origAddHouseTeacher(house, hidx); saveAll(); };
+
+const _origRemoveHouseTeacher = removeHouseTeacher;
+window.removeHouseTeacher = function(house, ti) { _origRemoveHouseTeacher(house, ti); saveAll(); };
+
+const _origApplyBranding = applyBranding;
+window.applyBranding = function() { _origApplyBranding(); saveAll(); };
+
+const _origClearSchedule = clearSchedule;
+window.clearSchedule = function() { _origClearSchedule(); saveAll(); };
+
+// ===== INIT =====
+loadAll();
+renderTeachers('');
+renderRoles();
+renderHouses();
+['subjects','classes'].forEach(t => renderList(t,''));
+</script>
+</body>
+</html>
